@@ -266,7 +266,7 @@ QVariant ExistingDir::fallback()
     QString pictures = SP::writableLocation(SP::PicturesLocation);
     if (!pictures.isEmpty()) {
         QString screenshots =
-          QDir(pictures).filePath(QStringLiteral("Screenshots"));
+          QDir(pictures).filePath(QStringLiteral("Woodyshot"));
         if (QDir().mkpath(screenshots)) {
             return screenshots;
         }

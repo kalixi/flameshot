@@ -41,8 +41,8 @@ Suggests:
  ca-certificates,
  openssl,
  qt6-image-formats-plugins,
-Description: Powerful yet simple-to-use screenshot software
- Flameshot is a powerful yet simple-to-use screenshot software.
+Description: Simple screenshot software
+ Woodyshot is a simple screenshot software.
  Notable features include customizable appearance, in-app screenshot editing,
  D-Bus interface, experimental GNOME/KDE Wayland support, integration with
  Imgur and support for both GUI and CLI interface.

@@ -3,7 +3,7 @@
 These are the code changes that need to take place:
 - [ ] Update version in `CMakeLists.txt`
 - [ ] Update version and changelog at `packaging/debian/changelog`
-- [ ] Update version and changelog at `packaging/rpm/flameshot.spec`
+- [ ] Update version and changelog at `packaging/rpm/woodyshot.spec`
 - [ ] Update `data/appdata/flameshot.metainfo.xml`
 - [ ] Commit and push to a PR
 - [ ] Merge PR to main

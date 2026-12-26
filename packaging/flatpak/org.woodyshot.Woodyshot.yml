@@ -1,8 +1,8 @@
-app-id: org.flameshot.Flameshot
+app-id: org.woodyshot.Woodyshot
 runtime: org.kde.Platform
 runtime-version: '6.10'
 sdk: org.kde.Sdk
-command: flameshot
+command: woodyshot
 finish-args:
   # X11 + XShm access
   - --share=ipc
@@ -21,7 +21,7 @@ finish-args:
   # System Tray Icon
   - --talk-name=org.kde.StatusNotifierWatcher
 modules:
-  - name: flameshot
+  - name: woodyshot
     buildsystem: cmake-ninja
     config-opts:
       - -DCMAKE_BUILD_TYPE=Release 

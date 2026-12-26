@@ -61,7 +61,7 @@ int requestCaptureAndWait(const CaptureRequest& req)
 
 QSharedMemory* guiMutexLock()
 {
-    QString key = "org.flameshot.Flameshot-" APP_VERSION;
+    QString key = "org.woodyshot.Woodyshot-" APP_VERSION;
     auto* shm = new QSharedMemory(key);
 #ifdef Q_OS_UNIX
     // Destroy shared memory if the last instance crashed on Unix
@@ -78,7 +78,7 @@ QSharedMemory* guiMutexLock()
 
 QSharedMemory* daemonMutexLock()
 {
-    QString key = "org.flameshot.FlameshotDaemon-" APP_VERSION;
+    QString key = "org.woodyshot.WoodyshotDaemon-" APP_VERSION;
     auto* shm = new QSharedMemory(key);
 #ifdef Q_OS_UNIX
     shm->attach();
@@ -132,11 +132,11 @@ void configureTranslation(QTranslator& translator, QTranslator& qtTranslator)
         if (ConfigHandler().uiLanguage() == QStringLiteral("auto")) {
             QLocale l;
             qWarning() << QStringLiteral(
-                            "No Flameshot translation found for %1")
+                            "No Woodyshot translation found for %1")
                             .arg(l.uiLanguages().join(", "));
         } else {
             qWarning() << QStringLiteral(
-                            "No Flameshot translation found for %1")
+                            "No Woodyshot translation found for %1")
                             .arg(ConfigHandler().uiLanguage());
         }
     }
@@ -217,8 +217,8 @@ int main(int argc, char* argv[])
     qRegisterMetaType<QList<int>>();
 
     QCoreApplication::setApplicationVersion(APP_VERSION);
-    QCoreApplication::setApplicationName(QStringLiteral("flameshot"));
-    QCoreApplication::setOrganizationName(QStringLiteral("flameshot"));
+    QCoreApplication::setApplicationName(QStringLiteral("woodyshot"));
+    QCoreApplication::setOrganizationName(QStringLiteral("woodyshot"));
 
     // no arguments, just launch Flameshot
     if (argc == 1) {
@@ -246,7 +246,7 @@ int main(int argc, char* argv[])
               << QObject::tr("Unable to connect via DBus");
         }
         dbus.registerObject(QStringLiteral("/"), c);
-        dbus.registerService(QStringLiteral("org.flameshot.Flameshot"));
+        dbus.registerService(QStringLiteral("org.woodyshot.Woodyshot"));
 #endif
         return qApp->exec();
     }
@@ -261,7 +261,7 @@ int main(int argc, char* argv[])
     // Add description
     parser.setDescription(
       QObject::tr("Powerful yet simple to use screenshot software."));
-    parser.setGeneralErrorMessage(QObject::tr("See") + " flameshot --help.");
+    parser.setGeneralErrorMessage(QObject::tr("See") + " woodyshot --help.");
     // Arguments
     CommandArgument fullArgument(
       QStringLiteral("full"),
@@ -270,7 +270,7 @@ int main(int argc, char* argv[])
       QStringLiteral("gui"),
       QObject::tr("Start a manual capture in GUI mode."));
     CommandArgument configArgument(QStringLiteral("config"),
-                                   QObject::tr("Configure") + " flameshot.");
+                                   QObject::tr("Configure") + " woodyshot.");
     CommandArgument screenArgument(
       QStringLiteral("screen"),
       QObject::tr("Capture a screenshot of the specified monitor."));
@@ -573,7 +573,7 @@ int main(int argc, char* argv[])
                 AbstractLogger::error()
                   << "The 'screen' command does not support "
                      "'--region screen<N>'.\n"
-                     "See flameshot --help.\n";
+                     "See woodyshot --help.\n";
                 exit(1);
             }
             req.setInitialSelection(Region().value(region).toRect());
@@ -624,7 +624,7 @@ int main(int argc, char* argv[])
         if (!someFlagSet) {
             AbstractLogger::info()
               << QStringLiteral(
-                   "Configuration is stored in flameshot.ini. Use --autostart, "
+                   "Configuration is stored in woodyshot.ini. Use --autostart, "
                    "--filename, --trayicon, --notifications, --maincolor or "
                    "--contrastcolor to change it.\n");
         } else {

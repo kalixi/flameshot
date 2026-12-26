@@ -1,5 +1,5 @@
 target_sources(
-  flameshot
+  woodyshot
   PRIVATE cacheutils.cpp
           styleoverride.cpp
 )

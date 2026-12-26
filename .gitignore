@@ -53,7 +53,7 @@ prime/
 stage/
 *.snap
 .snapcraft/
-flameshot*.tar.bz2
+woodyshot*.tar.bz2
 
 .vscode/
 build/
@@ -75,6 +75,7 @@ data/flatpak/.flatpak-builder
 
 # Local packaging staging
 /AppDir/
+/AppDir-woodyshot/
 /dist/
 
 # Miscellaneous

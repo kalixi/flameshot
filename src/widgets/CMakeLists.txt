@@ -3,7 +3,7 @@ add_subdirectory(capture)
 
 # Required to generate MOC
 target_sources(
-        flameshot
+        woodyshot
         PRIVATE
         draggablewidgetmaker.h
         imagelabel.h
@@ -18,7 +18,7 @@ target_sources(
 
 if (ENABLE_IMGUR)
 target_sources(
-    flameshot
+    woodyshot
     PRIVATE
         uploadhistory.ui
         uploadlineitem.ui
@@ -29,7 +29,7 @@ target_sources(
 endif()
 
 target_sources(
-        flameshot
+        woodyshot
         PRIVATE
         draggablewidgetmaker.cpp
         imagelabel.cpp
@@ -43,7 +43,7 @@ target_sources(
 
 if (ENABLE_IMGUR)
 target_sources(
-    flameshot
+    woodyshot
     PRIVATE
         uploadhistory.cpp
         uploadlineitem.cpp
@@ -53,7 +53,7 @@ endif()
 
 if (NOT DISABLE_UPDATE_CHECKER)
     target_sources(
-            flameshot
+            woodyshot
             PRIVATE
             updatenotificationwidget.h
             updatenotificationwidget.cpp

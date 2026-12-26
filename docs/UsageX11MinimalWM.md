@@ -39,7 +39,7 @@ Open **Configuration → General** and tick **"Use legacy X11 screenshot method"
 
 ### From the config file
 
-Edit `~/.config/flameshot/flameshot.ini` and add, under the `[General]` section:
+Edit `~/.config/woodyshot/woodyshot.ini` and add, under the `[General]` section:
 
 ```ini
 [General]

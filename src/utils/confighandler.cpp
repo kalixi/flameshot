@@ -31,14 +31,14 @@ bool verifyLaunchFile()
     QString path = QStandardPaths::locate(QStandardPaths::GenericConfigLocation,
                                           "autostart/",
                                           QStandardPaths::LocateDirectory) +
-                   "Flameshot.desktop";
+                   "Woodyshot.desktop";
     bool res = QFile(path).exists();
 #elif defined(Q_OS_WIN)
     QSettings bootUpSettings(
       "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
       QSettings::NativeFormat);
     bool res =
-      bootUpSettings.value("Flameshot").toString() ==
+      bootUpSettings.value("Woodyshot").toString() ==
       QDir::toNativeSeparators(QCoreApplication::applicationFilePath());
 #endif
     return res;
@@ -222,7 +222,7 @@ ConfigHandler::ConfigHandler()
                qApp->organizationName(),
                qApp->applicationName())
 #else
-  : m_settings(qApp->applicationDirPath() + "/flameshot.ini",
+  : m_settings(qApp->applicationDirPath() + "/woodyshot.ini",
                QSettings::IniFormat)
 #endif
 {
@@ -294,13 +294,13 @@ void ConfigHandler::setStartupLaunch(const bool start)
                         << "-e"
                         << "tell application \"System Events\" to make login "
                            "item at end with properties {name: "
-                           "\"Flameshot\",path:\"/Applications/"
-                           "flameshot.app\", hidden:false}");
+                           "\"Woodyshot\",path:\"/Applications/"
+                           "woodyshot.app\", hidden:false}");
     } else {
         process.start("osascript",
                       QStringList() << "-e"
                                     << "tell application \"System Events\" to "
-                                       "delete login item \"Flameshot\"");
+                                       "delete login item \"Woodyshot\"");
     }
     if (!process.waitForFinished()) {
         qWarning() << "Login items is changed. " << process.errorString();
@@ -317,11 +317,11 @@ void ConfigHandler::setStartupLaunch(const bool start)
         autostartDir.mkpath(".");
     }
 
-    QFile file(path + "Flameshot.desktop");
+    QFile file(path + "Woodyshot.desktop");
     if (start) {
         if (file.open(QIODevice::WriteOnly)) {
-            QByteArray data("[Desktop Entry]\nName=flameshot\nIcon=flameshot"
-                            "\nExec=flameshot\nTerminal=false\nType=Application"
+            QByteArray data("[Desktop Entry]\nName=woodyshot\nIcon=woodyshot"
+                            "\nExec=woodyshot\nTerminal=false\nType=Application"
                             "\nX-GNOME-Autostart-enabled=true\n");
             file.write(data);
         }
@@ -332,7 +332,7 @@ void ConfigHandler::setStartupLaunch(const bool start)
     QSettings bootUpSettings(
       "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
       QSettings::NativeFormat);
-    // set workdir for flameshot on startup
+    // set workdir for woodyshot on startup
     QSettings bootUpPath(
       "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\App "
       "Paths",
@@ -340,18 +340,18 @@ void ConfigHandler::setStartupLaunch(const bool start)
     if (start) {
         QString app_path =
           QDir::toNativeSeparators(QCoreApplication::applicationFilePath());
-        bootUpSettings.setValue("Flameshot", app_path);
+        bootUpSettings.setValue("Woodyshot", app_path);
 
         // set application workdir
-        bootUpPath.beginGroup("flameshot.exe");
+        bootUpPath.beginGroup("woodyshot.exe");
         bootUpPath.setValue("Path", QCoreApplication::applicationDirPath());
         bootUpPath.endGroup();
 
     } else {
-        bootUpSettings.remove("Flameshot");
+        bootUpSettings.remove("Woodyshot");
 
         // remove application workdir
-        bootUpPath.beginGroup("flameshot.exe");
+        bootUpPath.beginGroup("woodyshot.exe");
         bootUpPath.remove("");
         bootUpPath.endGroup();
     }
@@ -407,7 +407,7 @@ int ConfigHandler::toolSize(CaptureTool::Type toolType)
 
 QString ConfigHandler::filenamePatternDefault()
 {
-    return QStringLiteral("Flameshot_%Y%m%d_%H%M%S");
+    return QStringLiteral("Woodyshot_%Y%m%d_%H%M%S");
 }
 
 void ConfigHandler::setDefaultSettings()
@@ -482,7 +482,7 @@ QString ConfigHandler::shortcut(const QString& actionName)
     QString setting = CONFIG_GROUP_SHORTCUTS "/" + actionName;
     QString shortcut = value(setting).toString();
     if (!m_settings.contains(setting)) {
-        // The action uses a shortcut that is a flameshot default
+        // The action uses a shortcut that is a woodyshot default
         // (not set explicitly by user)
         m_settings.beginGroup(CONFIG_GROUP_SHORTCUTS);
         for (auto& otherAction : m_settings.allKeys()) {
@@ -625,7 +625,7 @@ bool ConfigHandler::checkUnrecognizedSettings(AbstractLogger* log,
  * @return Whether the config passes this check.
  *
  * @note It is not considered a conflict if action A uses shortcut S because it
- * is the flameshot default (not because the user explicitly configured it), and
+ * is the woodyshot default (not because the user explicitly configured it), and
  * action B uses the same shortcut.
  */
 bool ConfigHandler::checkShortcutConflicts(AbstractLogger* log) const
@@ -642,7 +642,7 @@ bool ConfigHandler::checkShortcutConflicts(AbstractLogger* log) const
             // The check will pass if:
             // - one shortcut is empty (the action doesn't use a shortcut)
             // - or one of the settings is not found in m_settings, i.e.
-            //   user wants to use flameshot's default shortcut for the action
+            //   user wants to use woodyshot's default shortcut for the action
             // - or the shortcuts for both actions are different
             if (!(value1.isEmpty() || !m_settings.contains(*key1) ||
                   !m_settings.contains(*key2) || value1 != value2)) {

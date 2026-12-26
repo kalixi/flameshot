@@ -34,7 +34,7 @@ public:
 
     void sendTrayNotification(
       const QString& text,
-      const QString& title = QStringLiteral("Flameshot Info"),
+      const QString& title = QStringLiteral("Woodyshot Info"),
       const int timeout = 5000);
 
 #if !defined(DISABLE_UPDATE_CHECKER)

@@ -31,13 +31,13 @@ QStringList PathInfo::translationsPaths()
     // AppImage mounts the AppDir at a temporary path and exports APPDIR.
     QString appDir = qEnvironmentVariable("APPDIR");
     if (!appDir.isEmpty()) {
-        paths << appDir + "/usr/share/flameshot/translations";
+        paths << appDir + "/usr/share/woodyshot/translations";
     }
-    paths << QDir::cleanPath(binaryPath + "/../share/flameshot/translations");
+    paths << QDir::cleanPath(binaryPath + "/../share/woodyshot/translations");
 #endif
-    paths << QStringLiteral(APP_PREFIX) + "/share/flameshot/translations"
-          << trPath << QStringLiteral("/usr/share/flameshot/translations")
-          << QStringLiteral("/usr/local/share/flameshot/translations");
+    paths << QStringLiteral(APP_PREFIX) + "/share/woodyshot/translations"
+          << trPath << QStringLiteral("/usr/share/woodyshot/translations")
+          << QStringLiteral("/usr/local/share/woodyshot/translations");
     return paths;
 #endif
     return QStringList() << trPath;
