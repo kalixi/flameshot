@@ -271,13 +271,13 @@
     </message>
     <message>
         <location filename="../../src/widgets/capture/capturewidget.cpp" line="777"/>
-        <source>Flameshot has lost focus. Keyboard shortcuts won&apos;t work until you click somewhere.</source>
+        <source>Woodyshot has lost focus. Keyboard shortcuts won&apos;t work until you click somewhere.</source>
         <translation>火焰截图丢失了屏幕焦点。您需要点击一次屏幕才能正常使用键盘快捷键。</translation>
     </message>
     <message>
         <location filename="../../src/widgets/capture/capturewidget.cpp" line="783"/>
-        <source>Configuration error resolved. Launch `flameshot gui` again to apply it.</source>
-        <translation>已解决配置文件错误。请再次运行 `flameshot gui` 命令以应用更改。</translation>
+        <source>Configuration error resolved. Launch `woodyshot gui` again to apply it.</source>
+        <translation>已解决配置文件错误。请再次运行 `woodyshot gui` 命令以应用更改。</translation>
     </message>
     <message>
         <source>Select an area with the mouse, or press Esc to exit.
@@ -917,8 +917,8 @@ Please solve them manually in the configuration file.</source>
         <translation type="vanished">开机时启动</translation>
     </message>
     <message>
-        <source>Launch Flameshot</source>
-        <translation type="vanished">启动 Flameshot</translation>
+        <source>Launch Woodyshot</source>
+        <translation type="vanished">启动 Woodyshot</translation>
     </message>
     <message>
         <source>Close after capture</source>
@@ -1062,11 +1062,11 @@ Please solve them manually in the configuration file.</source>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="411"/>
-        <source>Allow multiple flameshot GUI instances simultaneously</source>
-        <translation>允许同时运行多个 flameshot GUI 实例</translation>
+        <source>Allow multiple woodyshot GUI instances simultaneously</source>
+        <translation>允许同时运行多个 woodyshot GUI 实例</translation>
     </message>
     <message>
-        <source>This allows you to take screenshots of flameshot itself for example.</source>
+        <source>This allows you to take screenshots of woodyshot itself for example.</source>
         <translation type="vanished">这样能允许您获取火焰截图自身的截图。</translation>
     </message>
     <message>
@@ -1078,7 +1078,7 @@ Please solve them manually in the configuration file.</source>
         <translation type="vanished">开机时启动</translation>
     </message>
     <message>
-        <source>Launch Flameshot</source>
+        <source>Launch Woodyshot</source>
         <translation type="vanished">启动火焰截图</translation>
     </message>
     <message>
@@ -1169,11 +1169,11 @@ Please solve them manually in the configuration file.</source>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="412"/>
-        <source>This allows you to take screenshots of Flameshot itself for example</source>
-        <translation>例如，这允许您截取 Flameshot 本身作为屏幕截图</translation>
+        <source>This allows you to take screenshots of Woodyshot itself for example</source>
+        <translation>例如，这允许您截取 Woodyshot 本身作为屏幕截图</translation>
     </message>
     <message>
-        <source>Launch Flameshot daemon when computer is booted</source>
+        <source>Launch Woodyshot daemon when computer is booted</source>
         <translation type="vanished">开机自启动</translation>
     </message>
     <message>
@@ -1216,8 +1216,8 @@ Please solve them manually in the configuration file.</source>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="437"/>
-        <source>Launch Flameshot daemon (background process) when computer is booted</source>
-        <translation>当计算机启动时启动 Flameshot 守护进程（后台进程）</translation>
+        <source>Launch Woodyshot daemon (background process) when computer is booted</source>
+        <translation>当计算机启动时启动 Woodyshot 守护进程（后台进程）</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="462"/>
@@ -1700,8 +1700,8 @@ Please solve them manually in the configuration file.</source>
     <message>
         <location filename="../../src/widgets/infowindow.ui" line="102"/>
         <location filename="../../build/src/flameshot_autogen/include/ui_infowindow.h" line="121"/>
-        <source>Flameshot v</source>
-        <translation>Flameshot v</translation>
+        <source>Woodyshot v</source>
+        <translation>Woodyshot v</translation>
     </message>
     <message>
         <location filename="../../src/widgets/infowindow.ui" line="115"/>
@@ -2291,11 +2291,11 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     </message>
     <message>
         <location filename="../../src/cli/commandlineparser.cpp" line="334"/>
-        <source>Per default runs Flameshot in the background and adds a tray icon for configuration.</source>
+        <source>Per default runs Woodyshot in the background and adds a tray icon for configuration.</source>
         <translation>默认情况下火焰截图将在后台持续运行并显示一个托盘图标以方便用户控制。</translation>
     </message>
     <message>
-        <source>Per default runs Flameshot in the background and   adds a tray icon for configuration.</source>
+        <source>Per default runs Woodyshot in the background and   adds a tray icon for configuration.</source>
         <translation type="vanished">默认情况下，火焰截图启动后将在后台运行，并在托盘显示一个图标。</translation>
     </message>
     <message>
@@ -2435,8 +2435,8 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
         <translation type="vanished">通用的 Wayland 屏幕捕获适配器需要 Grim 作为 Wayland 的屏幕捕获组件。如果缺少屏幕捕获组件，请安装它！</translation>
     </message>
     <message>
-        <source>If the useGrimAdapter setting is not enabled, the dbus protocol will be used. It should be noted that using the dbus protocol under wayland is not recommended. It is recommended to enable the useGrimAdapter setting in flameshot.ini to activate the grim-based general wayland screenshot adapter</source>
-        <translation type="vanished">如果未启用 useGrimAdapter 设置，将使用 dbus 协议。需要注意的是，在 wayland 下使用 dbus 协议并不推荐。建议在 flameshot.ini 中启用 useGrimAdapter 设置，以激活基于 grim 的通用 wayland 屏幕截图适配器</translation>
+        <source>If the useGrimAdapter setting is not enabled, the dbus protocol will be used. It should be noted that using the dbus protocol under wayland is not recommended. It is recommended to enable the useGrimAdapter setting in woodyshot.ini to activate the grim-based general wayland screenshot adapter</source>
+        <translation type="vanished">如果未启用 useGrimAdapter 设置，将使用 dbus 协议。需要注意的是，在 wayland 下使用 dbus 协议并不推荐。建议在 woodyshot.ini 中启用 useGrimAdapter 设置，以激活基于 grim 的通用 wayland 屏幕截图适配器</translation>
     </message>
     <message>
         <source>grim&apos;s screenshot component is implemented based on wlroots, it may not be used in GNOME or similar desktop environments</source>
@@ -2626,7 +2626,7 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     <message>
         <location filename="../../src/config/setshortcutwidget.cpp" line="50"/>
         <location filename="../../src/config/setshortcutwidget.cpp" line="55"/>
-        <source>Flameshot must be restarted for changes to take effect.</source>
+        <source>Woodyshot must be restarted for changes to take effect.</source>
         <translation>火焰截图必须重新启动以使修改生效。</translation>
     </message>
 </context>
@@ -2749,13 +2749,13 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="268"/>
-        <source>It seems, that Windows forces to open its screenshot tool when the &apos;Print Screen&apos; key is pressed. Would you like to disable this so that Flameshot can use the &apos;Print Screen&apos; key?</source>
-        <translation>检测到 Windows 会在按下「Print Screen」键时强制启动自带截图工具。是否禁用该设置，让 Flameshot 使用此键？</translation>
+        <source>It seems, that Windows forces to open its screenshot tool when the &apos;Print Screen&apos; key is pressed. Would you like to disable this so that Woodyshot can use the &apos;Print Screen&apos; key?</source>
+        <translation>检测到 Windows 会在按下「Print Screen」键时强制启动自带截图工具。是否禁用该设置，让 Woodyshot 使用此键？</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="273"/>
-        <source>Flameshot must be restarted for changes to take effect.</source>
-        <translation>Flameshot必须重新启动以使修改生效。</translation>
+        <source>Woodyshot must be restarted for changes to take effect.</source>
+        <translation>Woodyshot必须重新启动以使修改生效。</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="278"/>
@@ -2771,19 +2771,19 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="317"/>
-        <source>Register Flameshot as MS-SCREENCLIP application (administrator privileges required)</source>
-        <translation>将 Flameshot 注册为 MS-SCREENCLIP 应用（需要管理员权限）</translation>
+        <source>Register Woodyshot as MS-SCREENCLIP application (administrator privileges required)</source>
+        <translation>将 Woodyshot 注册为 MS-SCREENCLIP 应用（需要管理员权限）</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="321"/>
-        <source>After registering, you can select Flameshot as the default screenshot application in Windows Settings.</source>
-        <translation>注册后，你可以在 Windows 设置中选择 Flameshot 作为默认截图应用。</translation>
+        <source>After registering, you can select Woodyshot as the default screenshot application in Windows Settings.</source>
+        <translation>注册后，你可以在 Windows 设置中选择 Woodyshot 作为默认截图应用。</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="334"/>
         <location filename="../../src/config/shortcutswidget.cpp" line="344"/>
-        <source>You may start Flameshot as administrator ONCE and try again!</source>
-        <translation>请以管理员身份启动 Flameshot 一次，然后重试！</translation>
+        <source>You may start Woodyshot as administrator ONCE and try again!</source>
+        <translation>请以管理员身份启动 Woodyshot 一次，然后重试！</translation>
     </message>
     <message>
         <source>Delete current tool</source>
@@ -2977,7 +2977,7 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     </message>
     <message>
         <location filename="../../src/utils/systemnotification.cpp" line="51"/>
-        <source>Flameshot Info</source>
+        <source>Woodyshot Info</source>
         <translation>火焰截图消息</translation>
     </message>
 </context>
@@ -3114,6 +3114,22 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
         <source>Undo</source>
         <translation>撤销</translation>
     </message>
+    <message>
+        <source>Shortcuts</source>
+        <translation>快捷键</translation>
+    </message>
+    <message>
+        <source>Redo</source>
+        <translation>重做</translation>
+    </message>
+    <message>
+        <source>Exit</source>
+        <translation>退出</translation>
+    </message>
+    <message>
+        <source>Not set</source>
+        <translation>未设置</translation>
+    </message>
 </context>
 <context>
     <name>UIcolorEditor</name>
@@ -3169,8 +3185,8 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     <name>UpdateNotificationWidget</name>
     <message>
         <location filename="../../src/widgets/updatenotificationwidget.cpp" line="71"/>
-        <source>New Flameshot version %1 is available</source>
-        <translation>新的 Flameshot %1 版已经可用</translation>
+        <source>New Woodyshot version %1 is available</source>
+        <translation>新的 Woodyshot %1 版已经可用</translation>
     </message>
     <message>
         <location filename="../../src/widgets/updatenotificationwidget.cpp" line="129"/>
@@ -3286,8 +3302,8 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     </message>
     <message>
         <location filename="../../src/config/visualseditor.cpp" line="142"/>
-        <source>Flameshot must be restarted to apply these changes!</source>
-        <translation>必须重启Flameshot后才能应用这些改动！</translation>
+        <source>Woodyshot must be restarted to apply these changes!</source>
+        <translation>必须重启Woodyshot后才能应用这些改动！</translation>
     </message>
 </context>
 <context>
