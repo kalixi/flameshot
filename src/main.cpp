@@ -1,14 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2017-2019 Alejandro Sirgo Rica & Contributors
 
-#ifdef USE_KDSINGLEAPPLICATION
-#include <kdsingleapplication.h>
-#ifdef Q_OS_UNIX
-#include "core/signaldaemon.h"
-#include <csignal>
-#endif
-#endif
-
 #include "cli/commandlineparser.h"
 #include "config/cacheutils.h"
 #include "config/styleoverride.h"
@@ -30,38 +22,12 @@
 #include <QApplication>
 #include <QDir>
 #include <QLibraryInfo>
-#include <QNetworkProxyFactory>
 #include <QSharedMemory>
 #include <QTimer>
 #include <QTranslator>
 
 // Required for saving button list QList<CaptureTool::Type>
 Q_DECLARE_METATYPE(QList<int>)
-
-#if defined(USE_KDSINGLEAPPLICATION) && defined(Q_OS_UNIX)
-static int setup_unix_signal_handlers()
-{
-    struct sigaction sint, term;
-
-    sint.sa_handler = SignalDaemon::intSignalHandler;
-    sigemptyset(&sint.sa_mask);
-    sint.sa_flags = 0;
-    sint.sa_flags |= SA_RESTART;
-
-    if (sigaction(SIGINT, &sint, 0))
-        return 1;
-
-    term.sa_handler = SignalDaemon::termSignalHandler;
-    sigemptyset(&term.sa_mask);
-    term.sa_flags = 0;
-    term.sa_flags |= SA_RESTART;
-
-    if (sigaction(SIGTERM, &term, 0))
-        return 2;
-
-    return 0;
-}
-#endif
 
 int requestCaptureAndWait(const CaptureRequest& req)
 {
@@ -99,6 +65,22 @@ QSharedMemory* guiMutexLock()
     auto* shm = new QSharedMemory(key);
 #ifdef Q_OS_UNIX
     // Destroy shared memory if the last instance crashed on Unix
+    shm->attach();
+    delete shm;
+    shm = new QSharedMemory(key);
+#endif
+    if (!shm->create(1)) {
+        delete shm;
+        return nullptr;
+    }
+    return shm;
+}
+
+QSharedMemory* daemonMutexLock()
+{
+    QString key = "org.flameshot.FlameshotDaemon-" APP_VERSION;
+    auto* shm = new QSharedMemory(key);
+#ifdef Q_OS_UNIX
     shm->attach();
     delete shm;
     shm = new QSharedMemory(key);
@@ -159,17 +141,30 @@ void configureTranslation(QTranslator& translator, QTranslator& qtTranslator)
         }
     }
 
-    if (ConfigHandler().uiLanguage() == QStringLiteral("auto")) {
-        foundTranslation =
-          qtTranslator.load(QLocale::system(),
-                            "qt",
-                            "_",
-                            QLibraryInfo::path(QLibraryInfo::TranslationsPath));
-    } else {
-        foundTranslation = qtTranslator.load(
-          QStringLiteral("qt_") + ConfigHandler().uiLanguage(),
-
-          QLibraryInfo::path(QLibraryInfo::TranslationsPath));
+    foundTranslation = false;
+    for (const QString& path : PathInfo::translationsPaths()) {
+        if (ConfigHandler().uiLanguage() == QStringLiteral("auto")) {
+            foundTranslation = qtTranslator.load(
+              QLocale::system(), QStringLiteral("qt"), QStringLiteral("_"),
+              path);
+        } else {
+            foundTranslation = qtTranslator.load(
+              QStringLiteral("qt_") + ConfigHandler().uiLanguage(), path);
+        }
+        if (foundTranslation) {
+            break;
+        }
+    }
+    if (!foundTranslation) {
+        if (ConfigHandler().uiLanguage() == QStringLiteral("auto")) {
+            foundTranslation = qtTranslator.load(
+              QLocale::system(), QStringLiteral("qt"), QStringLiteral("_"),
+              QLibraryInfo::path(QLibraryInfo::TranslationsPath));
+        } else {
+            foundTranslation = qtTranslator.load(
+              QStringLiteral("qt_") + ConfigHandler().uiLanguage(),
+              QLibraryInfo::path(QLibraryInfo::TranslationsPath));
+        }
     }
     if (!foundTranslation) {
         if (ConfigHandler().uiLanguage() == QStringLiteral("auto")) {
@@ -224,41 +219,24 @@ int main(int argc, char* argv[])
     QCoreApplication::setApplicationVersion(APP_VERSION);
     QCoreApplication::setApplicationName(QStringLiteral("flameshot"));
     QCoreApplication::setOrganizationName(QStringLiteral("flameshot"));
-    QNetworkProxyFactory::setUseSystemConfiguration(true);
 
     // no arguments, just launch Flameshot
     if (argc == 1) {
         QApplication app(argc, argv);
         configureTranslation(translator, qtTranslator);
 
-#ifdef USE_KDSINGLEAPPLICATION
-#ifdef Q_OS_UNIX
-        setup_unix_signal_handlers();
-        auto signalDaemon = SignalDaemon();
-#endif
-        auto kdsa =
-          KDSingleApplication(QStringLiteral("org.flameshot.Flameshot"));
-
-        if (!kdsa.isPrimaryInstance() &&
-            !ConfigHandler().allowMultipleGuiInstances()) {
-            return 0; // Quit
+        auto* daemonMutex = daemonMutexLock();
+        if (!daemonMutex) {
+            return 0;
         }
-#endif
+        QObject::connect(qApp, &QCoreApplication::aboutToQuit, qApp, [daemonMutex]() {
+            daemonMutex->detach();
+            delete daemonMutex;
+        });
 
         configureApp(true, translator, qtTranslator);
         auto c = Flameshot::instance();
         FlameshotDaemon::start();
-
-#if defined(USE_KDSINGLEAPPLICATION) &&                                        \
-  (defined(Q_OS_MACOS) || defined(Q_OS_WIN))
-        if (kdsa.isPrimaryInstance()) {
-            QObject::connect(
-              &kdsa,
-              &KDSingleApplication::messageReceived,
-              FlameshotDaemon::instance(),
-              &FlameshotDaemon::messageReceivedFromSecondaryInstance);
-        }
-#endif
 
 #if !(defined(Q_OS_MACOS) || defined(Q_OS_WIN))
         new FlameshotDBusAdapter(c);
@@ -288,8 +266,6 @@ int main(int argc, char* argv[])
     CommandArgument fullArgument(
       QStringLiteral("full"),
       QObject::tr("Capture screenshot of all monitors at the same time."));
-    CommandArgument launcherArgument(QStringLiteral("launcher"),
-                                     QObject::tr("Open the capture launcher."));
     CommandArgument guiArgument(
       QStringLiteral("gui"),
       QObject::tr("Start a manual capture in GUI mode."));
@@ -431,7 +407,6 @@ int main(int argc, char* argv[])
     parser.AddArgument(guiArgument);
     parser.AddArgument(screenArgument);
     parser.AddArgument(fullArgument);
-    parser.AddArgument(launcherArgument);
     parser.AddArgument(configArgument);
     auto helpOption = parser.addHelpOption();
     auto versionOption = parser.addVersionOption();
@@ -475,11 +450,6 @@ int main(int argc, char* argv[])
     //--------------
     Flameshot::setOrigin(Flameshot::CLI);
     if (parser.isSet(helpOption) || parser.isSet(versionOption)) {
-    } else if (parser.isSet(launcherArgument)) { // LAUNCHER
-        reinitializeAsQApplication(argc, argv, translator, qtTranslator);
-        Flameshot* flameshot = Flameshot::instance();
-        flameshot->launcher();
-        qApp->exec();
     } else if (parser.isSet(guiArgument)) { // GUI
         reinitializeAsQApplication(argc, argv, translator, qtTranslator);
 
@@ -652,12 +622,11 @@ int main(int argc, char* argv[])
             }
         }
         if (!someFlagSet) {
-            // Open gui when no options are given
-            reinitializeAsQApplication(argc, argv, translator, qtTranslator);
-            QObject::connect(
-              qApp, &QApplication::lastWindowClosed, qApp, &QApplication::quit);
-            Flameshot::instance()->config();
-            qApp->exec();
+            AbstractLogger::info()
+              << QStringLiteral(
+                   "Configuration is stored in flameshot.ini. Use --autostart, "
+                   "--filename, --trayicon, --notifications, --maincolor or "
+                   "--contrastcolor to change it.\n");
         } else {
             ConfigHandler config;
 

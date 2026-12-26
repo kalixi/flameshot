@@ -29,26 +29,11 @@
 #include <QUrl>
 #endif
 
-#if defined(USE_KDSINGLEAPPLICATION) &&                                        \
-  (defined(Q_OS_MACOS) || defined(Q_OS_WIN))
-#include <QBuffer>
-#include <kdsingleapplication.h>
-#endif
-
 #ifdef Q_OS_WIN
 #include "core/globalshortcutfilter.h"
 #endif
 
 namespace {
-/**
- * @brief Read a pin message written by FlameshotDaemon::createPin.
- *
- * A QPixmap loses its device pixel ratio when it goes through a QDataStream,
- * so it travels next to the pixmap and is restored here. Without it the pin is
- * laid out in device pixels and comes out too big on a scaled screen. Messages
- * from an older flameshot don't carry it, in which case the pixmap keeps the
- * ratio it was created with.
- */
 void readPin(QDataStream& stream, QPixmap& pixmap, QRect& geometry)
 {
     qreal devicePixelRatio = 0;
@@ -138,17 +123,14 @@ void FlameshotDaemon::createPin(const QPixmap& capture, QRect geometry)
         return;
     }
 
+#if defined(Q_OS_MACOS) || defined(Q_OS_WIN)
+    // Without an IPC channel, host the pin in this process. The tray daemon
+    // then keeps running until the pin is closed.
+    start();
+    instance()->attachPin(capture, geometry);
+#else
     QByteArray data;
     QDataStream stream(&data, QIODevice::WriteOnly);
-
-    // A QPixmap loses its device pixel ratio when streamed, so send it along.
-#if defined(USE_KDSINGLEAPPLICATION) &&                                        \
-  (defined(Q_OS_MACOS) || defined(Q_OS_WIN))
-    auto kdsa = KDSingleApplication(QStringLiteral("org.flameshot.Flameshot"));
-    stream << QStringLiteral("attachPin") << capture << geometry
-           << capture.devicePixelRatio();
-    kdsa.sendMessage(data);
-#else
     stream << capture << geometry << capture.devicePixelRatio();
     QDBusMessage m = createMethodCall(QStringLiteral("attachPin"));
     m << data;
@@ -163,19 +145,14 @@ void FlameshotDaemon::copyToClipboard(const QPixmap& capture)
         return;
     }
 
+#if defined(Q_OS_MACOS) || defined(Q_OS_WIN)
+    QApplication::clipboard()->setPixmap(capture);
+#else
     QByteArray data;
     QDataStream stream(&data, QIODevice::WriteOnly);
-
-#if defined(USE_KDSINGLEAPPLICATION) &&                                        \
-  (defined(Q_OS_MACOS) || defined(Q_OS_WIN))
-    auto kdsa = KDSingleApplication(QStringLiteral("org.flameshot.Flameshot"));
-    stream << QStringLiteral("attachScreenshotToClipboard") << capture;
-    kdsa.sendMessage(data);
-#else
     stream << capture;
     QDBusMessage m =
       createMethodCall(QStringLiteral("attachScreenshotToClipboard"));
-
     m << data;
     call(m);
 #endif
@@ -189,13 +166,9 @@ void FlameshotDaemon::copyToClipboard(const QString& text,
         return;
     }
 
-#if defined(USE_KDSINGLEAPPLICATION) &&                                        \
-  (defined(Q_OS_MACOS) || defined(Q_OS_WIN))
-    auto kdsa = KDSingleApplication(QStringLiteral("org.flameshot.Flameshot"));
-    QByteArray data;
-    QDataStream stream(&data, QIODevice::WriteOnly);
-    stream << QStringLiteral("attachTextToClipboard") << text << notification;
-    kdsa.sendMessage(data);
+#if defined(Q_OS_MACOS) || defined(Q_OS_WIN)
+    Q_UNUSED(notification)
+    QApplication::clipboard()->setText(text);
 #else
     auto m = createMethodCall(QStringLiteral("attachTextToClipboard"));
     m << text << notification;
@@ -474,63 +447,6 @@ void FlameshotDaemon::call(const QDBusMessage& m)
     QDBusConnection sessionBus = QDBusConnection::sessionBus();
     checkDBusConnection(sessionBus);
     sessionBus.call(m);
-}
-#endif
-
-#if defined(USE_KDSINGLEAPPLICATION) &&                                        \
-  (defined(Q_OS_MACOS) || defined(Q_OS_WIN))
-void FlameshotDaemon::messageReceivedFromSecondaryInstance(
-  const QByteArray& message)
-{
-    // qDebug() << "Received message from second instance:" << message;
-
-    QByteArray messageCopy = message;
-    QBuffer buffer(&messageCopy);
-    buffer.open(QIODevice::ReadOnly);
-    QDataStream stream(&buffer);
-    QString methodCall;
-    stream >> methodCall;
-    // qDebug() << "Method:" << methodCall;
-
-    if (methodCall == QStringLiteral("attachPin")) {
-        QPixmap capture;
-        QRect geometry;
-        readPin(stream, capture, geometry);
-        // qDebug() << "Pixmap:" << capture;
-        // qDebug() << "Geometry:" << geometry;
-        if (!capture.isNull()) {
-            FlameshotDaemon::instance()->attachPin(capture, geometry);
-        } else {
-            qWarning() << "Received \"attachPin\" from second instance, but "
-                          "pixmap is empty!";
-        }
-    } else if (methodCall == QStringLiteral("attachScreenshotToClipboard")) {
-        QPixmap capture;
-        stream >> capture;
-        // qDebug() << "Pixmap:" << capture;
-        if (!capture.isNull()) {
-            FlameshotDaemon::instance()->attachScreenshotToClipboard(capture);
-        } else {
-            qWarning() << "Received \"attachScreenshotToClipboard\" from "
-                          "second instance, but pixmap is empty!";
-        }
-    } else if (methodCall == (QStringLiteral("attachTextToClipboard"))) {
-        QString text;
-        QString notification;
-        stream >> text >> notification;
-        // qDebug() << "Text:" << text;
-        // qDebug() << "Notification:" << notification;
-        if (!text.isEmpty()) {
-            FlameshotDaemon::instance()->attachTextToClipboard(text,
-                                                               notification);
-        } else {
-            qWarning() << "Received \"attachTextToClipboard\" from second "
-                          "instance, but text is empty!";
-        }
-    } else {
-        qWarning() << "Received unknown message from second instance:"
-                   << message;
-    }
 }
 #endif
 

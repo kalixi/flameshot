@@ -23,14 +23,22 @@ QStringList PathInfo::translationsPaths()
       QFileInfo(qApp->applicationDirPath()).absoluteFilePath();
     QString trPath = QDir::toNativeSeparators(binaryPath + "/translations");
 #if defined(Q_OS_UNIX)
-    return QStringList()
+    QStringList paths;
 #if defined(Q_OS_MACOS)
-           // Inside the app bundle: Contents/MacOS/../Resources/translations
-           << QDir::cleanPath(binaryPath + "/../Resources/translations")
+    // Inside the app bundle: Contents/MacOS/../Resources/translations
+    paths << QDir::cleanPath(binaryPath + "/../Resources/translations");
+#else
+    // AppImage mounts the AppDir at a temporary path and exports APPDIR.
+    QString appDir = qEnvironmentVariable("APPDIR");
+    if (!appDir.isEmpty()) {
+        paths << appDir + "/usr/share/flameshot/translations";
+    }
+    paths << QDir::cleanPath(binaryPath + "/../share/flameshot/translations");
 #endif
-           << QStringLiteral(APP_PREFIX) + "/share/flameshot/translations"
-           << trPath << QStringLiteral("/usr/share/flameshot/translations")
-           << QStringLiteral("/usr/local/share/flameshot/translations");
+    paths << QStringLiteral(APP_PREFIX) + "/share/flameshot/translations"
+          << trPath << QStringLiteral("/usr/share/flameshot/translations")
+          << QStringLiteral("/usr/local/share/flameshot/translations");
+    return paths;
 #endif
     return QStringList() << trPath;
 }

@@ -7,32 +7,17 @@
 #include "widgets/panel/colorgrabwidget.h"
 #include "widgets/panel/utilitypanel.h"
 
-#include <QApplication>
-#include <QCheckBox>
-#include <QKeyEvent>
+#include <QHBoxLayout>
 #include <QLabel>
-#include <QLineEdit>
 #include <QPushButton>
-#include <QShortcut>
 #include <QSlider>
 #include <QVBoxLayout>
-#if defined(Q_OS_MACOS)
-#include <QScreen>
-#endif
 
 SidePanelWidget::SidePanelWidget(QPixmap* p, QWidget* parent)
   : QWidget(parent)
   , m_layout(new QVBoxLayout(this))
   , m_pixmap(p)
 {
-
-    if (parent != nullptr) {
-        parent->installEventFilter(this);
-    }
-
-    auto* colorLayout = new QGridLayout();
-
-    // Create Active Tool Size
     auto* toolSizeHBox = new QHBoxLayout();
     auto* activeToolSizeText = new QLabel(tr("Active tool size: "));
 
@@ -43,59 +28,33 @@ SidePanelWidget::SidePanelWidget(QPixmap* p, QWidget* parent)
 
     toolSizeHBox->addWidget(activeToolSizeText);
     toolSizeHBox->addWidget(m_toolSizeSpin);
+    m_layout->addLayout(toolSizeHBox);
 
-    m_toolSizeSlider = new QSlider(Qt::Horizontal);
+    m_toolSizeSlider = new QSlider(Qt::Horizontal, this);
     m_toolSizeSlider->setRange(1, maxToolSize);
     m_toolSizeSlider->setValue(m_toolSize);
     m_toolSizeSlider->setMinimumWidth(minSliderWidth);
+    m_layout->addWidget(m_toolSizeSlider);
 
-    colorLayout->addLayout(toolSizeHBox, 0, 0);
-    colorLayout->addWidget(m_toolSizeSlider, 1, 0);
-
-    // Create Active Color
     auto* colorHBox = new QHBoxLayout();
     auto* colorText = new QLabel(tr("Active Color: "));
-
-    m_colorLabel = new QLabel();
+    m_colorLabel = new QLabel(this);
+    m_colorLabel->setMinimumSize(24, 18);
     m_colorLabel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
-
     colorHBox->addWidget(colorText);
     colorHBox->addWidget(m_colorLabel);
-    colorLayout->addLayout(colorHBox, 2, 0);
-
-    m_layout->addLayout(colorLayout);
-
-    m_colorWheel = new color_widgets::ColorWheel(this);
-    m_colorWheel->setColor(m_color);
-    m_colorHex = new QLineEdit(this);
-    m_colorHex->setAlignment(Qt::AlignCenter);
+    m_layout->addLayout(colorHBox);
 
     QColor background = this->palette().window().color();
     bool isDark = ColorUtils::colorIsDark(background);
     QString modifier =
       isDark ? PathInfo::whiteIconPath() : PathInfo::blackIconPath();
     QIcon grabIcon(modifier + "colorize.svg");
-    m_colorGrabButton = new QPushButton(grabIcon, tr("Grab Color"));
-
+    m_colorGrabButton = new QPushButton(grabIcon, tr("Grab Color"), this);
     m_layout->addWidget(m_colorGrabButton);
-    m_layout->addWidget(m_colorWheel);
-    m_layout->addWidget(m_colorHex);
 
-    QHBoxLayout* gridHBoxLayout = new QHBoxLayout();
-    m_gridCheck = new QCheckBox(tr("Display grid"), this);
-    m_gridSizeSpin = new QSpinBox(this);
-    m_gridSizeSpin->setRange(5, 50);
-    m_gridSizeSpin->setSingleStep(5);
-    m_gridSizeSpin->setValue(10);
-    m_gridSizeSpin->setDisabled(true);
-    m_gridSizeSpin->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
-    gridHBoxLayout->addWidget(m_gridCheck);
-    gridHBoxLayout->addWidget(m_gridSizeSpin);
-    m_layout->addLayout(gridHBoxLayout);
-
-    // tool size sigslots
     connect(m_toolSizeSpin,
-            static_cast<void (QSpinBox::*)(int)>(&QSpinBox::valueChanged),
+            qOverload<int>(&QSpinBox::valueChanged),
             this,
             &SidePanelWidget::toolSizeChanged);
     connect(m_toolSizeSlider,
@@ -106,45 +65,16 @@ SidePanelWidget::SidePanelWidget(QPixmap* p, QWidget* parent)
             &SidePanelWidget::toolSizeChanged,
             this,
             &SidePanelWidget::onToolSizeChanged);
-    // color hex editor sigslots
-    connect(m_colorHex, &QLineEdit::editingFinished, this, [=, this]() {
-#if QT_VERSION < QT_VERSION_CHECK(6, 4, 0)
-        if (!QColor::isValidColor(m_colorHex->text())) {
-#else
-        if (!QColor::isValidColorName(m_colorHex->text())) {
-#endif
-            m_colorHex->setText(m_color.name(QColor::HexRgb));
-        } else {
-            emit colorChanged(m_colorHex->text());
-        }
-    });
-    // color grab button sigslots
     connect(m_colorGrabButton,
             &QPushButton::pressed,
             this,
             &SidePanelWidget::startColorGrab);
-    // color wheel sigslots
-    //   re-emit ColorWheel::colorSelected as SidePanelWidget::colorChanged
-    connect(m_colorWheel,
-            &color_widgets::ColorWheel::colorSelected,
-            this,
-            &SidePanelWidget::colorChanged);
-    // Grid feature
-    connect(m_gridCheck, &QCheckBox::clicked, this, [=, this](bool b) {
-        this->m_gridSizeSpin->setEnabled(b);
-        emit this->displayGridChanged(b);
-    });
-    connect(m_gridSizeSpin,
-            qOverload<int>(&QSpinBox::valueChanged),
-            this,
-            &SidePanelWidget::gridSizeChanged);
 }
 
 void SidePanelWidget::onColorChanged(const QColor& color)
 {
     m_color = color;
     updateColorNoWheel(color);
-    m_colorWheel->setColor(color);
 }
 
 void SidePanelWidget::onToolSizeChanged(int t)
@@ -185,7 +115,6 @@ void SidePanelWidget::onColorGrabFinished()
 void SidePanelWidget::onColorGrabAborted()
 {
     finalizeGrab();
-    // Restore color that was selected before we started grabbing
     onColorChanged(m_revertColor);
 }
 
@@ -203,28 +132,4 @@ void SidePanelWidget::updateColorNoWheel(const QColor& c)
 {
     m_colorLabel->setStyleSheet(
       QStringLiteral("QLabel { background-color : %1; }").arg(c.name()));
-    m_colorHex->setText(c.name(QColor::HexRgb));
-}
-
-bool SidePanelWidget::eventFilter(QObject* obj, QEvent* event)
-{
-    if (event->type() == QEvent::ShortcutOverride) {
-        // Override Escape shortcut from CaptureWidget
-        auto* e = static_cast<QKeyEvent*>(event);
-        if (e->key() == Qt::Key_Escape && m_colorHex->hasFocus()) {
-            m_colorHex->clearFocus();
-            e->accept();
-            return true;
-        }
-    } else if (event->type() == QEvent::MouseButtonPress) {
-        // Clicks outside of the Color Hex editor
-        m_colorHex->clearFocus();
-    }
-    return QWidget::eventFilter(obj, event);
-}
-
-void SidePanelWidget::hideEvent(QHideEvent* event)
-{
-    QWidget::hideEvent(event);
-    m_colorHex->clearFocus();
 }

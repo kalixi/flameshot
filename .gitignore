@@ -73,6 +73,10 @@ data/flatpak/.flatpak-builder
 #MacOS Crap
 .DS_Store
 
+# Local packaging staging
+/AppDir/
+/dist/
+
 # Miscellaneous
 !docs/dev/Makefile
 

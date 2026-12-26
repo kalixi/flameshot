@@ -60,7 +60,6 @@
   - [Usage on Windows](#usage-on-windows)
   - [Usage on Hyprland / Sway / wlroots](#usage-on-hyprland--sway--wlroots)
   - [Usage on minimal X11 window managers](#usage-on-minimal-x11-window-managers)
-  - [CLI configuration](#cli-configuration)
   - [Config file](#config-file)
 - [Keyboard Shortcuts](#keyboard-shortcuts)
   - [Local](#local)
@@ -93,11 +92,18 @@
 
 ## Features
 
-- Customizable appearance.
 - Easy to use.
 - In-app screenshot editing.
 - DBus interface.
-- Upload to Imgur.
+
+### Lite build
+
+This fork is a size-focused build. The configuration window, launcher,
+upload/history, text and counter tools, invert/open-app/size tools, update
+checker, KDSingleApplication, Imgur upload and extra Qt modules are removed.
+Only the English, Simplified Chinese and Traditional Chinese translations are
+shipped, and the language follows the system locale automatically. Edit
+`flameshot.ini` directly to change settings.
 
 ## Usage
 
@@ -153,8 +159,7 @@ Example commands:
 In case of doubt choose the first or the second command as shortcut in your favorite desktop environment.
 
 A systray icon will be in your system's panel while Flameshot is running.
-Do a right click on the tray icon and you'll see some menu items to open the configuration window and the information window.
-Check out the About window to see all available shortcuts in the graphical capture mode.
+Do a right click on the tray icon to take a screenshot, open the save path, or quit Flameshot.
 
 ### Usage on Windows
 
@@ -172,31 +177,9 @@ Please [refer to this document](docs/UsageHyprlandSwayWlroots.md) for detailed i
 
 On minimal X11 window managers (i3, dwm, xmonad, bspwm, ...), capturing may fail because no portal backend implements the Screenshot interface (errors such as *"Could not locate the org.freedesktop.portal.Desktop service"* or *"Screenshot portal timed out"*). Please [refer to this document](docs/UsageX11MinimalWM.md) for the fix (enabling the legacy X11 capture).
 
-### CLI configuration
-
-You can use the graphical menu to configure Flameshot, but alternatively you can use your terminal or scripts to do so.
-
-- Open the configuration menu:
-
-    ```shell
-    flameshot config
-    ```
-
-- Show the initial help message in the capture mode:
-
-    ```shell
-    flameshot config --showhelp true
-    ```
-
-- For more information about the available options use the help flag:
-
-    ```shell
-    flameshot config -h
-    ```
-
 ### Config file
 
-You can also edit some of the settings (like overriding the default colors) in the configuration file.\
+This lite build has no configuration window; settings live in the configuration file. Edit it directly to change the save path, default colors, and other options.\
 Linux path: `~/.config/flameshot/flameshot.ini`.\
 Windows path: `C:\Users\{YOURNAME}\AppData\Roaming\flameshot\flameshot.ini`.
 
@@ -219,7 +202,6 @@ These shortcuts are available in GUI mode:
 | <kbd>R</kbd>                                          | Set the Rectangle as paint tool |
 | <kbd>C</kbd>                                          | Set the Circle as paint tool |
 | <kbd>M</kbd>                                          | Set the Marker as paint tool |
-| <kbd>T</kbd>                                          | Add text to your capture |
 | <kbd>B</kbd>                                          | Set Pixelate as the paint tool |
 | <kbd>←</kbd>, <kbd>↓</kbd>, <kbd>↑</kbd>, <kbd>→</kbd>                    | Move selection 1px                                             |
 | <kbd>Shift</kbd> + <kbd>←</kbd>, <kbd>↓</kbd>, <kbd>↑</kbd>, <kbd>→</kbd> | Resize selection 1px                                           |
@@ -231,13 +213,9 @@ These shortcuts are available in GUI mode:
 | <kbd>Ctrl</kbd> + <kbd>Z</kbd>                                            | Undo the last modification                                     |
 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd>                                            | Redo the next modification                    |
 | <kbd>Ctrl</kbd> + <kbd>Q</kbd>                                            | Leave the capture screen                                         |
-| <kbd>Ctrl</kbd> + <kbd>O</kbd>                                            | Choose an app to open the capture                                |
-| <kbd>Ctrl</kbd> + <kbd>Return</kbd>                                            | Commit text in text area|
 | <kbd>Ctrl</kbd> + <kbd>Backspace</kbd>                                    | Cancel current selection                                       | 
-| <kbd>Return</kbd>                                             | Upload the selection to Imgur                                      |
 | <kbd>Spacebar</kbd>                                                       | Toggle visibility of sidebar with options of the selected tool, color picker for the drawing color and history menu |
 | <kbd>G</kbd>                                                       | Starts the color picker |
-| Right Click                                                               | Show the color wheel                                              |
 | Mouse Wheel                                                               | Change the tool's thickness                                    |
 | <kbd>Print screen</kbd>                                          | Capture Screen |
 | <kbd>Shift</kbd> + <kbd>Print</kbd>                                            | Screenshot History                                     |
@@ -518,21 +496,6 @@ brew install cmake
 ### Build
 
 After installing all the dependencies, Flameshot can be built.
-
-#### Optional Imgur uploads
-
-Imgur uploading is disabled by default in Flameshot. If you want to use it, you can enable it when building Flameshot from source.
-
-To do this, add `-DENABLE_IMGUR=ON` to the CMake command.
-
-For example:
-
-```shell
-cmake -S . -B build -DENABLE_IMGUR=ON
-cmake --build build
-```
-
-This builds Flameshot with Imgur uploading enabled. If you previously installed Flameshot through a method other than building from source, uninstall the existing version before building and installing Flameshot with this option. This avoids having two versions of Flameshot installed on the same system.
 
 #### Installation/build dir
 For the translations to be loaded correctly, the build process needs to be aware of where you want

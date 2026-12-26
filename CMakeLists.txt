@@ -35,27 +35,6 @@ if(MSVC)
   add_link_options(/GUARD:CF)
 endif()
 
-# Dependency can be fetched via flatpak builder
-if(EXISTS "${CMAKE_SOURCE_DIR}/external/Qt-Color-Widgets/CMakeLists.txt")
-  add_subdirectory("${CMAKE_SOURCE_DIR}/external/Qt-Color-Widgets" EXCLUDE_FROM_ALL)
-else()
-  FetchContent_Declare(
-    qtColorWidgets
-    GIT_REPOSITORY https://gitlab.com/mattbas/Qt-Color-Widgets.git
-    GIT_TAG 5d52e907e50dc88cf969b41cea44665ff6c475b1
-  )
-  #Workaround for duplicate GUID in windows WIX installer
-  if(WIN32)
-    FetchContent_GetProperties(qtColorWidgets)
-    if(NOT qtcolorwidgets_POPULATED)
-      FetchContent_Populate(qtColorWidgets)
-      add_subdirectory(${qtcolorwidgets_SOURCE_DIR} ${qtcolorwidgets_BINARY_DIR} EXCLUDE_FROM_ALL)
-    endif()
-  else()
-    FetchContent_MakeAvailable(qtColorWidgets)
-  endif()
-endif()
-
 # This can be read from ${PROJECT_NAME} after project() is called
 if(APPLE)
   set(CMAKE_OSX_DEPLOYMENT_TARGET "10.15" CACHE STRING "Minimum OS X deployment version")
@@ -85,11 +64,11 @@ endif()
 option(FLAMESHOT_DEBUG_CAPTURE "Enable mode to make debugging easier" OFF)
 option(USE_MONOCHROME_ICON "Build using monochrome icon as default" OFF)
 option(GENERATE_TS "Regenerate translation source files" OFF)
-option(USE_KDSINGLEAPPLICATION "Use KDSingleApplication library" ON)
+option(USE_KDSINGLEAPPLICATION "Use KDSingleApplication library" OFF)
 option(USE_BUNDLED_KDSINGLEAPPLICATION "Use a bundled version of the KDSingleApplication library" ${USE_KDSINGLEAPPLICATION})
 option(USE_LAUNCHER_ABSOLUTE_PATH "Use absolute path for the desktop launcher" ON)
 option(USE_WAYLAND_CLIPBOARD "USE KF Gui Wayland Clipboard" OFF)
-option(DISABLE_UPDATE_CHECKER "Disable check for updates" OFF)
+option(DISABLE_UPDATE_CHECKER "Disable check for updates" ON)
 option(ENABLE_IMGUR "Enable Imgur Uploader" OFF)
 
 if(ENABLE_IMGUR)
@@ -117,27 +96,6 @@ include(cmake/CompilerWarnings.cmake)
 # sanitizer options if supported by compiler
 include(cmake/Sanitizers.cmake)
 enable_sanitizers(project_options)
-
-if(USE_KDSINGLEAPPLICATION)
-  if(USE_BUNDLED_KDSINGLEAPPLICATION)
-    set(KDSingleApplication_EXAMPLES OFF CACHE BOOL "Don't build the examples")
-    set(KDSingleApplication_STATIC ON CACHE BOOL "Build static versions of the libraries")
-
-    # Check if KDSingleApplication is available locally
-    if(EXISTS "${CMAKE_SOURCE_DIR}/external/KDSingleApplication/CMakeLists.txt")
-      add_subdirectory("${CMAKE_SOURCE_DIR}/external/KDSingleApplication")
-    else()
-      FetchContent_Declare(
-        kdsingleApplication
-        GIT_REPOSITORY https://github.com/KDAB/KDSingleApplication.git
-        GIT_TAG v1.2.1
-      )
-      FetchContent_MakeAvailable(kdsingleApplication)
-    endif()
-  else()
-    find_package(KDSingleApplication-qt6 REQUIRED)
-  endif()
-endif()
 
 # allow for static analysis options (include after kdsingleApplication because
 # of potential conflict if ENABLE_QT_DEPRECATION_CHECK is used)

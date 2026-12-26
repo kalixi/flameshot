@@ -60,16 +60,12 @@ void raiseAboveMenuBar(QWidget* widget)
 #endif
 
 #include "config/cacheutils.h"
-#include "config/configresolver.h"
-#include "config/configwindow.h"
 #include "core/qguiappcurrentscreen.h"
 #include "utils/abstractlogger.h"
 #include "utils/confighandler.h"
 #include "utils/screengrabber.h"
 #include "utils/screenshotsaver.h"
 #include "widgets/capture/capturewidget.h"
-#include "widgets/capturelauncher.h"
-#include "widgets/infowindow.h"
 
 #ifdef ENABLE_IMGUR
 #include "tools/imgupload/imguploadermanager.h"
@@ -139,10 +135,6 @@ Flameshot* Flameshot::instance()
 
 CaptureWidget* Flameshot::gui(const CaptureRequest& req)
 {
-    if (!resolveAnyConfigErrors()) {
-        return nullptr;
-    }
-
     CaptureRequest request = req;
     if (request.captureMode() == CaptureRequest::GRAPHICAL_MODE &&
         request.initialSelection().isNull() &&
@@ -208,10 +200,6 @@ CaptureWidget* Flameshot::gui(const CaptureRequest& req)
 
 void Flameshot::screen(CaptureRequest req, const int screenNumber)
 {
-    if (!resolveAnyConfigErrors()) {
-        return;
-    }
-
     bool ok = false;
     QPixmap p;
     QRect geometry;
@@ -262,10 +250,6 @@ void Flameshot::screen(CaptureRequest req, const int screenNumber)
 
 void Flameshot::full(const CaptureRequest& req)
 {
-    if (!resolveAnyConfigErrors()) {
-        return;
-    }
-
     bool ok = true;
     QPixmap p(ScreenGrabber().grabFullDesktop(ok));
     if (ok) {
@@ -273,52 +257,6 @@ void Flameshot::full(const CaptureRequest& req)
         exportCapture(p, selection, req);
     } else {
         emit captureFailed();
-    }
-}
-
-void Flameshot::launcher()
-{
-    if (!resolveAnyConfigErrors()) {
-        return;
-    }
-
-    if (m_launcherWindow == nullptr) {
-        m_launcherWindow = new CaptureLauncher();
-    }
-    m_launcherWindow->show();
-#if defined(Q_OS_MACOS)
-    showDockIcon(m_launcherWindow);
-#endif
-}
-
-void Flameshot::config()
-{
-    if (!resolveAnyConfigErrors()) {
-        return;
-    }
-
-    if (m_configWindow == nullptr) {
-        m_configWindow = new ConfigWindow();
-        m_configWindow->show();
-        // Call show() first, otherwise the correct geometry cannot be fetched
-        // for centering the window on the screen
-        QRect position = m_configWindow->frameGeometry();
-        QScreen* currentScreen = QGuiAppCurrentScreen().currentScreen();
-        position.moveCenter(currentScreen->availableGeometry().center());
-        m_configWindow->move(position.topLeft());
-#if defined(Q_OS_MACOS)
-        showDockIcon(m_configWindow);
-#endif
-    }
-}
-
-void Flameshot::info()
-{
-    if (m_infoWindow == nullptr) {
-        m_infoWindow = new InfoWindow();
-#if defined(Q_OS_MACOS)
-        showDockIcon(m_infoWindow);
-#endif
     }
 }
 
@@ -410,45 +348,8 @@ Flameshot::Origin Flameshot::origin()
     return m_origin;
 }
 
-/**
- * @brief Prompt the user to resolve config errors if necessary.
- * @return Whether errors were resolved.
- */
-bool Flameshot::resolveAnyConfigErrors()
-{
-    bool resolved = true;
-    ConfigHandler confighandler;
-    if (!confighandler.checkUnrecognizedSettings() ||
-        !confighandler.checkSemantics()) {
-        auto* resolver = new ConfigResolver();
-        QObject::connect(
-          resolver, &ConfigResolver::rejected, this, [resolver, &resolved]() {
-              resolved = false;
-              resolver->deleteLater();
-              if (origin() == CLI) {
-                  exit(1);
-              }
-          });
-        QObject::connect(
-          resolver, &ConfigResolver::accepted, this, [resolver, &resolved]() {
-              resolved = true;
-              resolver->close();
-              resolver->deleteLater();
-              // Ensure that the dialog is closed before starting capture
-              qApp->processEvents();
-          });
-        resolver->exec();
-        qApp->processEvents();
-    }
-    return resolved;
-}
-
 void Flameshot::requestCapture(const CaptureRequest& request)
 {
-    if (!resolveAnyConfigErrors()) {
-        return;
-    }
-
     switch (request.captureMode()) {
         case CaptureRequest::FULLSCREEN_MODE:
             QTimer::singleShot(request.delay(),

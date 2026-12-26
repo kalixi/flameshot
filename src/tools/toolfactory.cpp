@@ -5,14 +5,11 @@
 #include "tools/accept/accepttool.h"
 #include "tools/arrow/arrowtool.h"
 #include "tools/circle/circletool.h"
-#include "tools/circlecount/circlecounttool.h"
 #include "tools/copy/copytool.h"
 #include "tools/exit/exittool.h"
 #ifdef ENABLE_IMGUR
 #include "tools/imgupload/imguploadertool.h"
 #endif
-#include "tools/invert/inverttool.h"
-#include "tools/launcher/applaunchertool.h"
 #include "tools/line/linetool.h"
 #include "tools/marker/markertool.h"
 #include "tools/move/movetool.h"
@@ -23,9 +20,6 @@
 #include "tools/redo/redotool.h"
 #include "tools/save/savetool.h"
 #include "tools/selection/selectiontool.h"
-#include "tools/sizedecrease/sizedecreasetool.h"
-#include "tools/sizeincrease/sizeincreasetool.h"
-#include "tools/text/texttool.h"
 #include "tools/undo/undotool.h"
 
 ToolFactory::ToolFactory(QObject* parent)
@@ -54,17 +48,9 @@ CaptureTool* ToolFactory::CreateTool(CaptureTool::Type t, QObject* parent)
 #ifdef ENABLE_IMGUR
         if_TYPE_return_TOOL(TYPE_IMAGEUPLOADER, ImgUploaderTool);
 #endif
-#if !defined(Q_OS_MACOS)
-        if_TYPE_return_TOOL(TYPE_OPEN_APP, AppLauncher);
-#endif
         if_TYPE_return_TOOL(TYPE_PIXELATE, PixelateTool);
         if_TYPE_return_TOOL(TYPE_REDO, RedoTool);
         if_TYPE_return_TOOL(TYPE_PIN, PinTool);
-        if_TYPE_return_TOOL(TYPE_TEXT, TextTool);
-        if_TYPE_return_TOOL(TYPE_CIRCLECOUNT, CircleCountTool);
-        if_TYPE_return_TOOL(TYPE_SIZEINCREASE, SizeIncreaseTool);
-        if_TYPE_return_TOOL(TYPE_SIZEDECREASE, SizeDecreaseTool);
-        if_TYPE_return_TOOL(TYPE_INVERT, InvertTool);
         if_TYPE_return_TOOL(TYPE_ACCEPT, AcceptTool);
         default:
             return nullptr;

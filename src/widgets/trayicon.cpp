@@ -130,22 +130,6 @@ void TrayIcon::initMenu()
     });
 #endif
     });
-    m_launcherAction = new QAction(tr("&Open Launcher"), this);
-    connect(m_launcherAction,
-            &QAction::triggered,
-            Flameshot::instance(),
-            &Flameshot::launcher);
-    auto* configAction = new QAction(tr("&Configuration"), this);
-    connect(configAction,
-            &QAction::triggered,
-            Flameshot::instance(),
-            &Flameshot::config);
-    m_infoAction = new QAction(tr("&About"), this);
-    connect(m_infoAction,
-            &QAction::triggered,
-            Flameshot::instance(),
-            &Flameshot::info);
-
 #if !defined(DISABLE_UPDATE_CHECKER)
     m_appUpdates = new QAction(tr("Check for updates"), this);
     connect(m_appUpdates,
@@ -167,7 +151,7 @@ void TrayIcon::initMenu()
                     // visibility is modified Force menu refresh by removing and
                     // re-adding the action
                     m_menu->removeAction(m_appUpdates);
-                    m_menu->insertAction(m_infoAction, m_appUpdates);
+                    m_menu->addAction(m_appUpdates);
                 }
             });
     updateCheckUpdatesMenuVisibility();
@@ -191,19 +175,14 @@ void TrayIcon::initMenu()
             &Flameshot::openSavePath);
 
     m_menu->addAction(m_captureAction);
-    m_menu->addAction(m_launcherAction);
     m_menu->addSeparator();
 #ifdef ENABLE_IMGUR
     m_menu->addAction(recentAction);
 #endif
     m_menu->addAction(openSavePathAction);
-    m_menu->addSeparator();
-    m_menu->addAction(configAction);
-    m_menu->addSeparator();
 #if !defined(DISABLE_UPDATE_CHECKER)
     m_menu->addAction(m_appUpdates);
 #endif
-    m_menu->addAction(m_infoAction);
     m_menu->addSeparator();
     m_menu->addAction(quitAction);
 }
@@ -249,13 +228,7 @@ void TrayIcon::initScreenMenu()
 
     m_screenMenu = new QMenu(tr("Select Screen"));
 
-    QList<QAction*> actions = m_menu->actions();
-    int index = actions.indexOf(m_launcherAction);
-    if (index >= 0 && index + 1 < actions.size()) {
-        m_menu->insertMenu(actions[index + 1], m_screenMenu);
-    } else {
-        m_menu->addMenu(m_screenMenu);
-    }
+    m_menu->insertMenu(m_captureAction, m_screenMenu);
 
     QScreen* currentScreen = QGuiAppCurrentScreen().currentScreen();
     int currentIndex = screens.indexOf(currentScreen);

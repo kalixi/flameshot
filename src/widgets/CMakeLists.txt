@@ -5,14 +5,9 @@ add_subdirectory(capture)
 target_sources(
         flameshot
         PRIVATE
-        infowindow.ui
-        capturelauncher.ui
-
-        capturelauncher.h
         draggablewidgetmaker.h
         imagelabel.h
         trayicon.h
-        infowindow.h
         loadspinner.h
         notificationwidget.h
         orientablepushbutton.h
@@ -36,11 +31,9 @@ endif()
 target_sources(
         flameshot
         PRIVATE
-        capturelauncher.cpp
         draggablewidgetmaker.cpp
         imagelabel.cpp
         trayicon.cpp
-        infowindow.cpp
         loadspinner.cpp
         notificationwidget.cpp
         orientablepushbutton.cpp

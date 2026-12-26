@@ -5,7 +5,6 @@ find_package(
         Core
         Gui
         Widgets
-        Network
         Svg
         LinguistTools
 )
@@ -77,18 +76,38 @@ endif ()
 
 add_executable(Flameshot::flameshot ALIAS flameshot)
 
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(flameshot PRIVATE -ffunction-sections -fdata-sections)
+  if(APPLE)
+    target_link_options(flameshot PRIVATE -Wl,-dead_strip)
+  else()
+    target_link_options(flameshot PRIVATE -Wl,--gc-sections)
+    if(CMAKE_BUILD_TYPE STREQUAL "MinSizeRel" OR CMAKE_BUILD_TYPE STREQUAL "Release")
+      target_link_options(flameshot PRIVATE -s)
+    endif()
+  endif()
+endif()
+
 if(FLAMESHOT_ICON)
   target_compile_definitions(flameshot PUBLIC FLAMESHOT_ICON="${FLAMESHOT_ICON}")
 endif()
 
 if (WIN32)
+    target_include_directories(flameshot PRIVATE ${CMAKE_SOURCE_DIR}/data)
+    if(MINGW)
+        target_sources(flameshot PRIVATE winresourcecompat.cpp)
+    endif()
     add_executable(flameshot-cli)
     target_sources(
         flameshot-cli
         PRIVATE
         windows-cli.cpp)
     set_target_properties(flameshot-cli PROPERTIES OUTPUT_NAME "flameshot-cli")
-    target_link_options(flameshot-cli PRIVATE /SUBSYSTEM:CONSOLE)
+    if(MSVC)
+        target_link_options(flameshot-cli PRIVATE /SUBSYSTEM:CONSOLE)
+    else()
+        target_link_options(flameshot-cli PRIVATE -mconsole -municode)
+    endif()
     set_property(TARGET flameshot PROPERTY WIN32_EXECUTABLE true)
     # Getting error D8016 - /utf-8 automatically set by current cmake/msvc ?
     #if (MSVC)
@@ -115,48 +134,8 @@ add_subdirectory(tools)
 
 
 set(FLAMESHOT_TS_FILES
-      ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_bg.ts
-      ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_ca.ts
-      ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_cs.ts
-      ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_da.ts
-      ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_de_DE.ts
-      ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_el.ts
       ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_en.ts
-      ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_es.ts
-      ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_et.ts
-      ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_eu.ts
-      ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_fa.ts
-      ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_fi.ts
-      ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_fr.ts
-      ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_ga.ts
-      ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_gl.ts
-      ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_grc.ts
-      ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_he.ts
-      ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_hu.ts
-      ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_id.ts
-      ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_it_IT.ts
-      ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_ja.ts
-      ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_ka.ts
-      ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_ko.ts
-      ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_nb_NO.ts
-      ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_nl_NL.ts
-      ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_nl.ts
-      ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_pt.ts
-      ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_pl.ts
-      ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_pt_BR.ts
-      ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_ro.ts
-      ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_ru.ts
-      ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_sk.ts
-      ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_sr_SP.ts
-      ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_sv_SE.ts
-      ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_sw.ts
-      ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_ta.ts
-      ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_th.ts
-      ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_tr.ts
-      ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_uk.ts
-      ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_vi.ts
       ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_zh_CN.ts
-      ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_zh_HK.ts
       ${CMAKE_SOURCE_DIR}/data/translations/Internationalization_zh_TW.ts
          )
 
@@ -192,9 +171,7 @@ target_link_libraries(
         project_warnings
         project_options
         Qt${QT_VERSION_MAJOR}::Svg
-        Qt${QT_VERSION_MAJOR}::Network
         Qt${QT_VERSION_MAJOR}::Widgets
-        QtColorWidgets
 )
 if (UNIX)
 target_link_libraries(
@@ -422,7 +399,7 @@ if (WIN32)
                 COMMAND ${CMAKE_COMMAND} -E remove_directory ${CMAKE_BINARY_DIR}/windeployqt_stuff
                 COMMAND
                 ${WINDEPLOYQT_EXE} ${BINARIES_TYPE} --no-translations --compiler-runtime --no-system-d3d-compiler
-                --no-quick-import --dir ${CMAKE_BINARY_DIR}/windeployqt_stuff $<TARGET_FILE:flameshot>
+                --no-quick-import --no-opengl-sw --dir ${CMAKE_BINARY_DIR}/windeployqt_stuff $<TARGET_FILE:flameshot>
                 # copy translations manually QM_FILES
                 COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_BINARY_DIR}/windeployqt_stuff/translations
                 COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_BINARY_DIR}/src/translations

@@ -44,27 +44,10 @@ Type=Application
 Categories=Graphics;
 StartupNotify=false
 StartupWMClass=flameshot
-Actions=Configure;Capture;Launcher;
+Actions=Capture;
 X-DBUS-StartupType=Unique
 X-DBUS-ServiceName=org.flameshot.Flameshot
 X-KDE-DBUS-Restricted-Interfaces=org.kde.kwin.Screenshot,org.kde.KWin.ScreenShot2
-
-[Desktop Action Configure]
-Name=Configure
-Name[zh_CN]=配置
-Name[pl]=Konfiguruj
-Name[fr]=Configurer
-Name[ja]=設定
-Name[ru]=Настройки
-Name[sk]=Nastaviť
-Name[nl]=Instellen
-Name[nl_NL]=Instellen
-Name[sr]=Подешавања
-Name[uk]=Налаштувати
-Name[es]=Configurar
-Name[de]=Einstellungen
-Name[pt_BR]=Configurar
-Exec=@LAUNCHER_EXECUTABLE@ config
 
 [Desktop Action Capture]
 Name=Take screenshot
@@ -82,13 +65,3 @@ Name[es]=Tomar captura de pantalla
 Name[de]=Bildschirmfoto aufnehmen
 Name[pt_BR]=Capturar tela
 Exec=@LAUNCHER_EXECUTABLE@ gui
-
-[Desktop Action Launcher]
-Name=Open launcher
-Name[de]=Starter öffnen
-Name[nl]=Starter openen
-Name[nl_NL]=Starter openen
-Name[sk]=Otvoriť spúšťač
-Name[zh_CN]=打开启动器
-Name[pt_BR]=Abrir lançador
-Exec=@LAUNCHER_EXECUTABLE@ launcher

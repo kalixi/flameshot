@@ -37,12 +37,6 @@ public:
       const QString& title = QStringLiteral("Flameshot Info"),
       const int timeout = 5000);
 
-#if defined(USE_KDSINGLEAPPLICATION) &&                                        \
-  (defined(Q_OS_MACOS) || defined(Q_OS_WIN))
-public slots:
-    void messageReceivedFromSecondaryInstance(const QByteArray& message);
-#endif
-
 #if !defined(DISABLE_UPDATE_CHECKER)
 public:
     void showUpdateNotificationIfAvailable(CaptureWidget* widget);
