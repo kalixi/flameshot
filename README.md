@@ -12,8 +12,9 @@ for simple, fast screenshots.
 - Saving writes directly to `~/Pictures/Screenshots/` as
   `WoodyShot_YYYYMMDD_hhmmss.png`; the save dialog is skipped.
 - The tray menu shows the current global keys for **Take Screenshot**
-  (`Ctrl+Shift+X`) and **Capture and Pin** (`Ctrl+Shift+P`). On Linux Wayland,
-  confirm the GNOME “Add Keyboard Shortcuts” dialog on first run.
+  (`Ctrl+Shift+X`) and **Capture and Pin** (`Ctrl+Shift+P`). Capture and Pin
+  opens the selection overlay first and pins the selected area. On Linux
+  Wayland, confirm the GNOME “Add Keyboard Shortcuts” dialog on first run.
 - The interface language follows the system locale. English, Simplified
   Chinese, and Traditional Chinese are bundled.
 - This lite build has no configuration window. Edit `woodyshot.ini` directly

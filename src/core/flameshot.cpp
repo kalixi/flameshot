@@ -275,20 +275,9 @@ void Flameshot::full(const CaptureRequest& req)
 
 void Flameshot::captureAndPin()
 {
-    const QList<QScreen*> screens = QGuiApplication::screens();
-    if (screens.isEmpty()) {
-        emit captureFailed();
-        return;
-    }
-
-    int screenNumber = screens.indexOf(QGuiApplication::primaryScreen());
-    if (screenNumber < 0) {
-        screenNumber = 0;
-    }
-
-    CaptureRequest req(CaptureRequest::SCREEN_MODE);
+    CaptureRequest req(CaptureRequest::GRAPHICAL_MODE);
     req.addTask(CaptureRequest::PIN);
-    screen(req, screenNumber);
+    gui(req);
 }
 
 #ifdef ENABLE_IMGUR
