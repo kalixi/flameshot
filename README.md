@@ -9,13 +9,26 @@ for simple, fast screenshots.
 - The selection can be dragged to another monitor.
 - In-app annotation tools for arrows, boxes, circles, pens, markers, pixelation,
   and blur.
-- Saving writes directly to `~/Pictures/Woodyshot/` as
+- Saving writes directly to `~/Pictures/Screenshots/` as
   `Woodyshot_YYYYMMDD_hhmmss.png`; the save dialog is skipped.
-- The tray menu shows the configured save, copy, cancel, and undo shortcuts.
+- The tray menu has a **Shortcuts** submenu that shows the current Save, Copy,
+  Undo, Redo, and Exit keys; click an entry to change it.
 - The interface language follows the system locale. English, Simplified
   Chinese, and Traditional Chinese are bundled.
 - This lite build has no configuration window. Edit `woodyshot.ini` directly
   to change settings.
+
+## Install on Linux
+
+Copy the AppImage to a directory on your `PATH` and make it executable:
+
+```shell
+install -Dm755 dist/Woodyshot-15.0.0-lite-x86_64.AppImage ~/.local/bin/woodyshot
+```
+
+If an older Flameshot binary is already installed as `~/.local/bin/woodyshot`,
+replace it. An old binary still writes to the old
+`~/Pictures/Screenshots/Flameshot_*.png` path and filename.
 
 ## Usage
 
@@ -56,6 +69,28 @@ woodyshot screen -r
 On Windows, `woodyshot.exe` is a GUI executable and does not print to the
 console. Use `woodyshot-cli.exe` when console output is needed.
 
+## systemd service
+
+The background tray process can be installed as a user service or as a
+system-level template.
+
+User service, started with the graphical session:
+
+```shell
+./scripts/install-systemd.sh --user
+```
+
+System service, running as a desktop user. Install `woodyshot` in
+`/usr/local/bin` or `/usr/bin` first:
+
+```shell
+sudo ./scripts/install-systemd.sh --system "$USER"
+```
+
+Both forms accept `--uninstall`. The system unit reads
+`/etc/default/woodyshot`; use it to override `DISPLAY` or set Wayland values
+such as `WAYLAND_DISPLAY=wayland-0` and `QT_QPA_PLATFORM=wayland`.
+
 ## Configuration
 
 Linux: `~/.config/woodyshot/woodyshot.ini`
@@ -68,7 +103,7 @@ Useful settings:
 
 ```ini
 [General]
-savePath=/home/user/Pictures/Woodyshot
+savePath=/home/user/Pictures/Screenshots
 filenamePattern=Woodyshot_%Y%m%d_%H%M%S
 saveAsFileExtension=.png
 uiLanguage=auto

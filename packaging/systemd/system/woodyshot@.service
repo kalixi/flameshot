@@ -1,0 +1,17 @@
+[Unit]
+Description=Woodyshot screenshot daemon for %i
+After=graphical.target
+Wants=graphical.target
+
+[Service]
+Type=simple
+User=%i
+Environment=DISPLAY=:0
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+EnvironmentFile=-/etc/default/woodyshot
+ExecStart=/bin/sh -c 'export XDG_RUNTIME_DIR=/run/user/$(id -u); exec woodyshot'
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical.target
