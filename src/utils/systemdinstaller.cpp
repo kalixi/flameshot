@@ -60,6 +60,43 @@ QString userUnit()
     return QDir(userUnitDir()).filePath(QStringLiteral("woodyshot.service"));
 }
 
+QString userDesktop()
+{
+    QString dataHome = qEnvironmentVariable("XDG_DATA_HOME");
+    if (dataHome.isEmpty()) {
+        dataHome = QDir::home().filePath(QStringLiteral(".local/share"));
+    }
+    return QDir(dataHome).filePath(
+      QStringLiteral("applications/org.woodyshot.Woodyshot.desktop"));
+}
+
+QString systemDesktop()
+{
+    return QStringLiteral(
+      "/usr/share/applications/org.woodyshot.Woodyshot.desktop");
+}
+
+QString desktopContents(const QString& executablePath)
+{
+    return QStringLiteral(
+             "[Desktop Entry]\n"
+             "Name=Woodyshot\n"
+             "Comment=Powerful yet simple to use screenshot software.\n"
+             "Exec=%1\n"
+             "Icon=org.woodyshot.Woodyshot\n"
+             "Terminal=false\n"
+             "Type=Application\n"
+             "Categories=Graphics;\n"
+             "StartupNotify=false\n"
+             "Actions=Capture;\n"
+             "X-DBUS-ServiceName=org.woodyshot.Woodyshot\n"
+             "\n"
+             "[Desktop Action Capture]\n"
+             "Name=Take screenshot\n"
+             "Exec=%1 gui\n")
+      .arg(executablePath);
+}
+
 QString userUnitContents()
 {
     return QStringLiteral(
@@ -213,8 +250,15 @@ int installUserService(bool start)
                      QFileDevice::ReadGroup | QFileDevice::ReadOther)) {
         return fail(QObject::tr("Cannot write %1").arg(userUnit()));
     }
+    if (!writeFile(userDesktop(),
+                   desktopContents(target).toUtf8(),
+                   QFileDevice::ReadOwner | QFileDevice::WriteOwner |
+                     QFileDevice::ReadGroup | QFileDevice::ReadOther)) {
+        return fail(QObject::tr("Cannot write %1").arg(userDesktop()));
+    }
     info(QObject::tr("Installed %1").arg(target));
     info(QObject::tr("Installed %1").arg(userUnit()));
+    info(QObject::tr("Installed %1").arg(userDesktop()));
     if (!start) {
         info(QObject::tr(
           "Service files written; run 'systemctl --user enable --now "
@@ -251,10 +295,14 @@ int uninstallUserService()
     if (!QFile::remove(userUnit()) && QFileInfo::exists(userUnit())) {
         return fail(QObject::tr("Cannot remove %1").arg(userUnit()));
     }
+    if (!QFile::remove(userDesktop()) && QFileInfo::exists(userDesktop())) {
+        return fail(QObject::tr("Cannot remove %1").arg(userDesktop()));
+    }
     runSystemctl({ QStringLiteral("--user"),
                    QStringLiteral("daemon-reload") },
                  &error);
     info(QObject::tr("Removed %1").arg(userUnit()));
+    info(QObject::tr("Removed %1").arg(userDesktop()));
     return 0;
 }
 
@@ -281,8 +329,15 @@ int installSystemService(bool start, const QString& user)
                      QFileDevice::ReadGroup | QFileDevice::ReadOther)) {
         return fail(QObject::tr("Cannot write %1").arg(unit));
     }
+    if (!writeFile(systemDesktop(),
+                   desktopContents(target).toUtf8(),
+                   QFileDevice::ReadOwner | QFileDevice::WriteOwner |
+                     QFileDevice::ReadGroup | QFileDevice::ReadOther)) {
+        return fail(QObject::tr("Cannot write %1").arg(systemDesktop()));
+    }
     info(QObject::tr("Installed %1").arg(target));
     info(QObject::tr("Installed %1").arg(unit));
+    info(QObject::tr("Installed %1").arg(systemDesktop()));
     if (!start) {
         info(QObject::tr(
           "Service files written; run 'systemctl enable --now "
@@ -314,8 +369,13 @@ int uninstallSystemService(const QString& user)
     if (!QFile::remove(unit) && QFileInfo::exists(unit)) {
         return fail(QObject::tr("Cannot remove %1").arg(unit));
     }
+    if (!QFile::remove(systemDesktop()) &&
+        QFileInfo::exists(systemDesktop())) {
+        return fail(QObject::tr("Cannot remove %1").arg(systemDesktop()));
+    }
     runSystemctl({ QStringLiteral("daemon-reload") }, &error);
     info(QObject::tr("Removed %1").arg(unit));
+    info(QObject::tr("Removed %1").arg(systemDesktop()));
     return 0;
 }
 

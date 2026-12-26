@@ -17,6 +17,7 @@
 #if !(defined(Q_OS_MACOS) || defined(Q_OS_WIN))
 #include <QDBusConnection>
 #include <QDBusMessage>
+#include "core/globalshortcutsportal.h"
 #endif
 
 #if !defined(DISABLE_UPDATE_CHECKER)
@@ -73,6 +74,9 @@ FlameshotDaemon::FlameshotDaemon()
   , m_hostingClipboard(false)
   , m_clipboardSignalBlocked(false)
   , m_trayIcon(nullptr)
+#if !defined(Q_OS_MACOS) && !defined(Q_OS_WIN)
+  , m_shortcutsPortal(nullptr)
+#endif
 #if !defined(DISABLE_UPDATE_CHECKER)
   , m_appLatestVersion(QStringLiteral(APP_VERSION).replace("v", ""))
   , m_showManualCheckAppUpdateStatus(false)
@@ -363,6 +367,10 @@ void FlameshotDaemon::initTrayIcon()
     if (!ConfigHandler().disabledTrayIcon()) {
         enableTrayIcon(true);
     }
+#if !defined(Q_OS_MACOS) && !defined(Q_OS_WIN)
+    m_shortcutsPortal = new GlobalShortcutsPortal(this);
+    m_shortcutsPortal->start();
+#endif
 #if defined(Q_OS_WIN)
     GlobalShortcutFilter* nativeFilter = new GlobalShortcutFilter(this);
     qApp->installNativeEventFilter(nativeFilter);

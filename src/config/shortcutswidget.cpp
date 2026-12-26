@@ -212,6 +212,7 @@ void ShortcutsWidget::loadShortcuts()
     // Global hotkeys
 #if defined(Q_OS_MACOS)
     appendShortcut("TAKE_SCREENSHOT", tr("Capture screen"));
+    appendShortcut("TAKE_SCREENSHOT_PIN", tr("Capture screen and pin"));
 #ifdef ENABLE_IMGUR
     appendShortcut("SCREENSHOT_HISTORY", tr("Screenshot history"));
 #endif
@@ -221,14 +222,14 @@ void ShortcutsWidget::loadShortcuts()
                                       << "Print Screen");
     }
     appendShortcut("TAKE_SCREENSHOT", tr("Capture screen"));
+    appendShortcut("TAKE_SCREENSHOT_PIN", tr("Capture screen and pin"));
 #ifdef ENABLE_IMGUR
     m_shortcuts << (QStringList() << "" << QObject::tr("Screenshot history")
                                   << "Shift+Print Screen");
 #endif
 #else
-    // TODO - Linux doesn't support global shortcuts for (XServer and Wayland),
-    // possibly it will be solved in the QHotKey library later. So it is
-    // disabled for now.
+    appendShortcut("TAKE_SCREENSHOT", tr("Capture screen"));
+    appendShortcut("TAKE_SCREENSHOT_PIN", tr("Capture screen and pin"));
 #endif
     m_shortcuts << (QStringList()
                     << "" << QObject::tr("Show color picker") << "Right Click");

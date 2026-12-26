@@ -2,7 +2,6 @@
 #include "core/flameshot.h"
 #include "core/flameshotdaemon.h"
 #include "utils/confighandler.h"
-#include "config/setshortcutwidget.h"
 #include "utils/globalvalues.h"
 
 #include <QCoreApplication>
@@ -86,7 +85,6 @@ TrayIcon::TrayIcon(QObject* parent)
             this,
             [this]() {
                 updateCaptureActionShortcut();
-                updateShortcutActions();
             });
 }
 
@@ -107,6 +105,9 @@ void TrayIcon::initMenu()
     m_menu = new QMenu();
 
     m_captureAction = new QAction(tr("&Take Screenshot"), this);
+    m_captureAction->setProperty("baseLabel", tr("&Take Screenshot"));
+    m_pinAction = new QAction(tr("Capture and &Pin"), this);
+    m_pinAction->setProperty("baseLabel", tr("Capture and &Pin"));
 
     updateCaptureActionShortcut();
 
@@ -125,6 +126,18 @@ void TrayIcon::initMenu()
     QTimer::singleShot(400, this, [this]() {
         startGuiCapture();
     });
+#endif
+    });
+    connect(m_pinAction, &QAction::triggered, this, [this]() {
+#if defined(Q_OS_MACOS)
+        auto currentMacOsVersion = QOperatingSystemVersion::current();
+        if (currentMacOsVersion >= QOperatingSystemVersion::MacOSBigSur) {
+            startPinCapture();
+        } else {
+            QTimer::singleShot(400, this, [this]() { startPinCapture(); });
+        }
+#else
+        QTimer::singleShot(400, this, [this]() { startPinCapture(); });
 #endif
     });
 #if !defined(DISABLE_UPDATE_CHECKER)
@@ -171,32 +184,13 @@ void TrayIcon::initMenu()
             Flameshot::instance(),
             &Flameshot::openSavePath);
 
-    auto* shortcutsMenu = new QMenu(tr("Shortcuts"), m_menu);
-    auto addShortcutAction = [this, shortcutsMenu](const QString& label,
-                                                   const QString& key) {
-        auto* action = new QAction(label, this);
-        action->setProperty("shortcutKey", key);
-        action->setProperty("shortcutLabel", label);
-        connect(action, &QAction::triggered, this, [this, key]() {
-            editShortcut(key);
-        });
-        m_shortcutActions.append(action);
-        shortcutsMenu->addAction(action);
-    };
-
     m_menu->addAction(m_captureAction);
+    m_menu->addAction(m_pinAction);
     m_menu->addSeparator();
 #ifdef ENABLE_IMGUR
     m_menu->addAction(recentAction);
 #endif
     m_menu->addAction(openSavePathAction);
-    m_menu->addMenu(shortcutsMenu);
-    addShortcutAction(tr("Save"), QStringLiteral("TYPE_SAVE"));
-    addShortcutAction(tr("Copy"), QStringLiteral("TYPE_COPY"));
-    addShortcutAction(tr("Undo"), QStringLiteral("TYPE_UNDO"));
-    addShortcutAction(tr("Redo"), QStringLiteral("TYPE_REDO"));
-    addShortcutAction(tr("Exit"), QStringLiteral("TYPE_EXIT"));
-    updateShortcutActions();
 #if !defined(DISABLE_UPDATE_CHECKER)
     m_menu->addAction(m_appUpdates);
 #endif
@@ -206,50 +200,25 @@ void TrayIcon::initMenu()
 
 void TrayIcon::updateCaptureActionShortcut()
 {
-    if (!m_captureAction) {
+    if (!m_captureAction || !m_pinAction) {
         return;
     }
 
-    QString shortcut = ConfigHandler().shortcut("TAKE_SCREENSHOT");
-    m_captureAction->setShortcut(QKeySequence(shortcut));
-}
-
-void TrayIcon::updateShortcutActions()
-{
-    for (QAction* action : m_shortcutActions) {
-        const QString key = action->property("shortcutKey").toString();
-        const QString label = action->property("shortcutLabel").toString();
-        QString shortcut = ConfigHandler().shortcut(key);
+    auto update = [this](QAction* action, const QString& key) {
+        const QString label = action->property("baseLabel").toString();
+        const QString shortcut = ConfigHandler().shortcut(key);
+        action->setShortcutVisibleInContextMenu(false);
         if (shortcut.isEmpty()) {
-            shortcut = tr("Not set");
+            action->setText(QStringLiteral("%1   %2").arg(label, tr("Not set")));
         } else {
-            shortcut = QKeySequence(shortcut).toString(QKeySequence::NativeText);
+            action->setText(QStringLiteral("%1   %2").arg(
+              label,
+              QKeySequence(shortcut).toString(QKeySequence::NativeText)));
         }
-        action->setText(QStringLiteral("%1   %2").arg(label, shortcut));
-    }
-}
+    };
 
-void TrayIcon::editShortcut(const QString& shortcutKey)
-{
-    auto* dialog = new SetShortcutDialog(nullptr, shortcutKey);
-    if (dialog->exec() != QDialog::Accepted) {
-        delete dialog;
-        return;
-    }
-
-    QKeySequence shortcut = dialog->shortcut();
-#if defined(Q_OS_MACOS)
-    if (shortcut == QKeySequence(Qt::CTRL | Qt::Key_Backspace)) {
-        shortcut = QKeySequence("");
-    }
-#else
-    if (shortcut == QKeySequence(Qt::Key_Backspace)) {
-        shortcut = QKeySequence("");
-    }
-#endif
-    ConfigHandler().setShortcut(shortcutKey, shortcut.toString());
-    delete dialog;
-    updateShortcutActions();
+    update(m_captureAction, QStringLiteral("TAKE_SCREENSHOT"));
+    update(m_pinAction, QStringLiteral("TAKE_SCREENSHOT_PIN"));
 }
 
 #if !defined(DISABLE_UPDATE_CHECKER)
@@ -277,4 +246,9 @@ void TrayIcon::startGuiCapture()
 #if !defined(DISABLE_UPDATE_CHECKER)
     FlameshotDaemon::instance()->showUpdateNotificationIfAvailable(widget);
 #endif
+}
+
+void TrayIcon::startPinCapture()
+{
+    Flameshot::instance()->captureAndPin();
 }

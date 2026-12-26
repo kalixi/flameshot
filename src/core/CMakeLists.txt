@@ -15,6 +15,8 @@ if (UNIX AND NOT APPLE)
 target_sources(woodyshot PRIVATE
     flameshotdbusadapter.h
     flameshotdbusadapter.cpp
+    globalshortcutsportal.h
+    globalshortcutsportal.cpp
 )
 endif ()
 

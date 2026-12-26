@@ -79,6 +79,7 @@ void raiseAboveMenuBar(QWidget* widget)
 #include <QDebug>
 #include <QDesktopServices>
 #include <QFile>
+#include <QGuiApplication>
 #include <QMessageBox>
 #include <QThread>
 #include <QTimer>
@@ -94,6 +95,7 @@ Flameshot::Flameshot()
   , m_captureWindow(nullptr)
 #if (defined(Q_OS_MACOS) || defined(Q_OS_WIN))
   , m_HotkeyScreenshotCapture(nullptr)
+  , m_HotkeyScreenshotPin(nullptr)
 #endif
 #if (defined(Q_OS_MACOS) && ENABLE_IMGUR)
   , m_HotkeyScreenshotHistory(nullptr)
@@ -116,6 +118,14 @@ Flameshot::Flameshot()
                      &QHotkey::activated,
                      qApp,
                      [this]() { gui(); });
+    m_HotkeyScreenshotPin = new QHotkey(
+      QKeySequence(ConfigHandler().shortcut("TAKE_SCREENSHOT_PIN")),
+      true,
+      this);
+    QObject::connect(m_HotkeyScreenshotPin,
+                     &QHotkey::activated,
+                     qApp,
+                     [this]() { captureAndPin(); });
 #endif
 #if (defined(Q_OS_MACOS) && ENABLE_IMGUR)
     m_HotkeyScreenshotHistory = new QHotkey(
@@ -261,6 +271,24 @@ void Flameshot::full(const CaptureRequest& req)
     } else {
         emit captureFailed();
     }
+}
+
+void Flameshot::captureAndPin()
+{
+    const QList<QScreen*> screens = QGuiApplication::screens();
+    if (screens.isEmpty()) {
+        emit captureFailed();
+        return;
+    }
+
+    int screenNumber = screens.indexOf(QGuiApplication::primaryScreen());
+    if (screenNumber < 0) {
+        screenNumber = 0;
+    }
+
+    CaptureRequest req(CaptureRequest::SCREEN_MODE);
+    req.addTask(CaptureRequest::PIN);
+    screen(req, screenNumber);
 }
 
 #ifdef ENABLE_IMGUR

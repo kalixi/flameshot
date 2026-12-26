@@ -13,6 +13,9 @@ class QDBusMessage;
 class QDBusConnection;
 class TrayIcon;
 class CaptureWidget;
+#if !defined(Q_OS_MACOS) && !defined(Q_OS_WIN)
+class GlobalShortcutsPortal;
+#endif
 
 #if !defined(DISABLE_UPDATE_CHECKER)
 class QNetworkAccessManager;
@@ -77,6 +80,9 @@ private:
     bool m_clipboardSignalBlocked;
     QList<QWidget*> m_widgets;
     TrayIcon* m_trayIcon;
+#if !defined(Q_OS_MACOS) && !defined(Q_OS_WIN)
+    GlobalShortcutsPortal* m_shortcutsPortal;
+#endif
 
 #if !defined(DISABLE_UPDATE_CHECKER)
     QString m_appLatestUrl;

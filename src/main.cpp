@@ -21,11 +21,13 @@
 #endif
 
 #include <QApplication>
+#include <QDebug>
 #include <QDir>
 #include <QLibraryInfo>
 #include <QSharedMemory>
 #include <QTimer>
 #include <QTranslator>
+#include <QVariantMap>
 
 // Required for saving button list QList<CaptureTool::Type>
 Q_DECLARE_METATYPE(QList<int>)
@@ -185,6 +187,8 @@ void configureTranslation(QTranslator& translator, QTranslator& qtTranslator)
 void configureApp(bool gui, QTranslator& translator, QTranslator& qtTranslator)
 {
     if (gui) {
+        QGuiApplication::setDesktopFileName(
+          QStringLiteral("org.woodyshot.Woodyshot"));
 #if defined(Q_OS_WIN) && QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
         QApplication::setStyle("Fusion"); // Supports dark scheme on Win 10/11
 #else
@@ -196,6 +200,29 @@ void configureApp(bool gui, QTranslator& translator, QTranslator& qtTranslator)
     app->setAttribute(Qt::AA_DontCreateNativeWidgetSiblings, true);
     configureTranslation(translator, qtTranslator);
 }
+
+#if !defined(Q_OS_MACOS) && !defined(Q_OS_WIN)
+void registerPortalAppId()
+{
+    QDBusConnection bus = QDBusConnection::sessionBus();
+    if (!bus.isConnected()) {
+        return;
+    }
+
+    QDBusMessage call = QDBusMessage::createMethodCall(
+      QStringLiteral("org.freedesktop.portal.Desktop"),
+      QStringLiteral("/org/freedesktop/portal/desktop"),
+      QStringLiteral("org.freedesktop.host.portal.Registry"),
+      QStringLiteral("Register"));
+    call << QStringLiteral("org.woodyshot.Woodyshot") << QVariantMap();
+
+    const QDBusMessage reply = bus.call(call);
+    if (reply.type() == QDBusMessage::ErrorMessage) {
+        qWarning() << "Failed to register the portal application id:"
+                   << reply.errorMessage();
+    }
+}
+#endif
 
 // TODO find a way so we don't have to do this
 /// Recreate the application as a QApplication
@@ -223,6 +250,9 @@ int main(int argc, char* argv[])
 
     // no arguments, just launch Flameshot
     if (argc == 1) {
+#if !defined(Q_OS_MACOS) && !defined(Q_OS_WIN)
+        registerPortalAppId();
+#endif
         QApplication app(argc, argv);
         configureTranslation(translator, qtTranslator);
 

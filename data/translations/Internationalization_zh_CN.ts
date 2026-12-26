@@ -2367,6 +2367,10 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
         <translation>捕获屏幕</translation>
     </message>
     <message>
+        <source>Capture screen and pin</source>
+        <translation>截图并固定</translation>
+    </message>
+    <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="233"/>
         <source>Show color picker</source>
         <translation>显示颜色选择器</translation>
@@ -3140,6 +3144,10 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
         <translation>进行截图(&amp;T)</translation>
     </message>
     <message>
+        <source>Capture and &amp;Pin</source>
+        <translation>截图并固定(&amp;P)</translation>
+    </message>
+    <message>
         <location filename="../../src/widgets/trayicon.cpp" line="133"/>
         <source>&amp;Open Launcher</source>
         <translation>打开启动器(&amp;O)</translation>
@@ -3229,6 +3237,17 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     <message>
         <source>Not set</source>
         <translation>未设置</translation>
+    </message>
+</context>
+<context>
+    <name>GlobalShortcutsPortal</name>
+    <message>
+        <source>Capture screen</source>
+        <translation>捕获屏幕</translation>
+    </message>
+    <message>
+        <source>Capture screen and pin</source>
+        <translation>截图并固定</translation>
     </message>
 </context>
 <context>

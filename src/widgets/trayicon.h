@@ -21,17 +21,16 @@ private:
     void initTrayIcon();
     void initMenu();
     void updateCaptureActionShortcut();
-    void updateShortcutActions();
-    void editShortcut(const QString& shortcutKey);
 #if !defined(DISABLE_UPDATE_CHECKER)
     void updateCheckUpdatesMenuVisibility();
 #endif
 
     void startGuiCapture();
+    void startPinCapture();
 
     QMenu* m_menu;
     QAction* m_captureAction;
-    QList<QAction*> m_shortcutActions;
+    QAction* m_pinAction;
 #if !defined(DISABLE_UPDATE_CHECKER)
     QAction* m_appUpdates;
 #endif
