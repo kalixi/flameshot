@@ -163,7 +163,6 @@ private:
 
     // Context information
     CaptureContext m_context;
-    QScreen* m_selectedScreen = nullptr;
 
     // Main ui color
     QColor m_uiColor;

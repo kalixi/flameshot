@@ -1,8 +1,10 @@
 #include <QSystemTrayIcon>
+#include <QList>
 
 #pragma once
 
 class QAction;
+class QMenu;
 
 class TrayIcon : public QSystemTrayIcon
 {
@@ -18,18 +20,17 @@ public:
 private:
     void initTrayIcon();
     void initMenu();
-    void initScreenMenu();
     void updateCaptureActionShortcut();
+    void updateShortcutHints();
 #if !defined(DISABLE_UPDATE_CHECKER)
     void updateCheckUpdatesMenuVisibility();
 #endif
 
     void startGuiCapture();
-    void startGuiCaptureOnScreen(int screenIndex);
 
     QMenu* m_menu;
-    QMenu* m_screenMenu;
     QAction* m_captureAction;
+    QList<QAction*> m_shortcutHints;
 #if !defined(DISABLE_UPDATE_CHECKER)
     QAction* m_appUpdates;
 #endif

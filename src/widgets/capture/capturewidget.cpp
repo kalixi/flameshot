@@ -106,29 +106,42 @@ CaptureWidget::CaptureWidget(const CaptureRequest& req,
     initContext(fullScreen, req);
 
     ScreenGrabber grabber;
-    QScreen* selectedScreen = nullptr;
-
-#if (defined(Q_OS_WIN) || defined(Q_OS_MACOS))
-    // Top left of the whole set of screens
-    QPoint topLeft(0, 0);
-#endif
     if (fullScreen) {
         bool ok = true;
-        int preSelectedMonitor;
-        if (req.hasSelectedMonitor()) {
-            preSelectedMonitor = req.selectedMonitor();
-        } else {
-            preSelectedMonitor = -1;
-        }
-        m_context.screenshot =
-          grabber.grabEntireDesktop(ok, preSelectedMonitor);
+        m_context.screenshot = grabber.grabFullDesktop(ok);
         if (!ok) {
             // Error already logged in ScreenGrabber
             this->close();
         }
-        m_context.origScreenshot = m_context.screenshot;
 
-        selectedScreen = grabber.getSelectedScreen();
+        const QList<QScreen*> screens = QGuiApplication::screens();
+        QRect desktop;
+        if (!screens.isEmpty()) {
+            desktop = screens.first()->geometry();
+            for (int i = 1; i < screens.size(); ++i) {
+                desktop = desktop.united(screens[i]->geometry());
+            }
+        }
+        if (desktop.isEmpty()) {
+            const qreal dpr = m_context.screenshot.devicePixelRatio();
+            desktop = QRect(QPoint(0, 0),
+                            QSize(qRound(m_context.screenshot.width() / dpr),
+                                  qRound(m_context.screenshot.height() / dpr)));
+        }
+
+        // The desktop capture is in physical pixels; normalize it so one
+        // logical desktop unit maps to one widget unit on mixed-DPI setups.
+        if (desktop.width() > 0 && desktop.height() > 0) {
+            qreal scaleX =
+              qreal(m_context.screenshot.width()) / desktop.width();
+            qreal scaleY =
+              qreal(m_context.screenshot.height()) / desktop.height();
+            qreal scale = qMin(scaleX, scaleY);
+            if (scale > 0) {
+                m_context.screenshot.setDevicePixelRatio(scale);
+            }
+        }
+        m_context.origScreenshot = m_context.screenshot;
 
 #if defined(Q_OS_WIN)
 #if !defined(FLAMESHOT_DEBUG_CAPTURE)
@@ -136,43 +149,11 @@ CaptureWidget::CaptureWidget(const CaptureRequest& req,
                        Qt::SubWindow // Hides the taskbar icon
         );
 #endif
-        // Position the window at the selected screen's position
-        // (or the topLeft of all screens if no specific screen was selected)
-        if (selectedScreen) {
-            move(selectedScreen->geometry().topLeft());
-        } else {
-            for (QScreen* const screen : QGuiApplication::screens()) {
-                QPoint topLeftScreen = screen->geometry().topLeft();
-
-                if (topLeftScreen.x() < topLeft.x()) {
-                    topLeft.setX(topLeftScreen.x());
-                }
-                if (topLeftScreen.y() < topLeft.y()) {
-                    topLeft.setY(topLeftScreen.y());
-                }
-            }
-            move(topLeft);
-        }
-        // On Windows, account for DPR when sizing the window
-        QSize windowSize = pixmap().size();
-        if (pixmap().devicePixelRatio() > 1.0) {
-            windowSize = QSize(pixmap().width() / pixmap().devicePixelRatio(),
-                               pixmap().height() / pixmap().devicePixelRatio());
-        }
-        resize(windowSize);
-
-        if (selectedScreen != nullptr && windowHandle()) {
-            windowHandle()->setScreen(selectedScreen);
-        }
 #elif defined(Q_OS_MACOS)
         if (!ConfigHandler().useNativeFullscreen()) {
             setWindowFlags(Qt::WindowStaysOnTopHint | Qt::FramelessWindowHint |
                            Qt::Tool);
         }
-        QScreen* currentScreen = QGuiAppCurrentScreen().currentScreen();
-        move(currentScreen->geometry().x(), currentScreen->geometry().y());
-        resize(currentScreen->size());
-// LINUX
 #else
 // Call cmake with -DFLAMESHOT_DEBUG_CAPTURE=ON to enable easier debugging
 #if !defined(FLAMESHOT_DEBUG_CAPTURE)
@@ -187,35 +168,20 @@ CaptureWidget::CaptureWidget(const CaptureRequest& req,
                            Qt::Tool);
         }
 #endif
-
-        // Always display on the selected screen (not spanning entire desktop)
-        if (selectedScreen == nullptr) {
-            selectedScreen = QGuiApplication::primaryScreen();
-        }
-        QRect screenGeom = selectedScreen->geometry();
-        move(screenGeom.topLeft());
-        resize(screenGeom.size());
-
-        if (selectedScreen != nullptr && windowHandle()) {
-            windowHandle()->setScreen(selectedScreen);
-        }
-        m_selectedScreen = selectedScreen;
 #endif
+
+        move(desktop.topLeft());
+        resize(desktop.size());
+        if (QScreen* primary = QGuiApplication::primaryScreen();
+            primary && windowHandle()) {
+            windowHandle()->setScreen(primary);
+        }
+        m_context.widgetOffset = mapToGlobal(QPoint(0, 0));
     }
 
     QVector<QRect> areas;
     if (m_context.fullscreen) {
-        // Always display on a single screen, normalized to (0, 0)
-        QScreen* screenForAreas = selectedScreen;
-        if (!screenForAreas) {
-            screenForAreas = QGuiAppCurrentScreen().currentScreen();
-        }
-        if (!screenForAreas) {
-            screenForAreas = QGuiApplication::primaryScreen();
-        }
-        QRect r = screenForAreas ? screenForAreas->geometry() : QRect();
-        r.moveTo(0, 0);
-        areas.append(r);
+        areas.append(rect());
     } else {
         areas.append(rect());
     }
@@ -1194,10 +1160,6 @@ void CaptureWidget::moveEvent(QMoveEvent* e)
     m_context.widgetOffset = mapToGlobal(QPoint(0, 0));
 #if defined(Q_OS_UNIX) && !defined(Q_OS_MACOS)
     // If a compositor moved the window to the wrong screen, move it back
-    if (m_context.fullscreen && m_selectedScreen &&
-        geometry().topLeft() != m_selectedScreen->geometry().topLeft()) {
-        move(m_selectedScreen->geometry().topLeft());
-    }
 #endif
 }
 
@@ -1386,6 +1348,11 @@ void CaptureWidget::initSelection()
         initialSelection.setBottom(initialSelection.bottom() / scale);
         initialSelection.setLeft(initialSelection.left() / scale);
         initialSelection.setRight(initialSelection.right() / scale);
+    } else if (QScreen* primary = QGuiApplication::primaryScreen()) {
+        initialSelection = primary->geometry();
+        initialSelection.moveTopLeft(initialSelection.topLeft() -
+                                     m_context.widgetOffset);
+        initialSelection = initialSelection.intersected(rect());
     }
     m_selection->setGeometry(initialSelection);
     m_selection->setVisible(!initialSelection.isNull());

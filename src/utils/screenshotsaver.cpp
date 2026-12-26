@@ -11,6 +11,8 @@
 
 #include <QByteArray>
 #include <QDebug>
+#include <QDir>
+#include <QFileInfo>
 #include <QImageWriter>
 #include <QPixmap>
 #include <QProcess>
@@ -23,7 +25,6 @@
 #include <QApplication>
 #include <QBuffer>
 #include <QClipboard>
-#include <QFileDialog>
 #include <QGuiApplication>
 #include <QMessageBox>
 #include <QMimeData>
@@ -135,67 +136,6 @@ bool saveToFilesystem(const QPixmap& capture,
         }
     }
     return okay;
-}
-
-QString ShowSaveFileDialog(const QString& title, const QString& directory)
-{
-    QFileDialog dialog(nullptr, title, directory);
-    dialog.setAcceptMode(QFileDialog::AcceptSave);
-
-    // Build string list of supported image formats
-    QStringList mimeTypeList;
-    for (const auto& mimeType : QImageWriter::supportedMimeTypes()) {
-        // image/heif has several aliases and they cause glitch in save dialog
-        // It is necessary to keep the image/heif (otherwise HEIF plug-in from
-        // kimageformats will not work) but the aliases could be filtered out.
-        if (mimeType != "image/heic" && mimeType != "image/heic-sequence" &&
-            mimeType != "image/heif-sequence") {
-            mimeTypeList.append(mimeType);
-        }
-    }
-    dialog.setMimeTypeFilters(mimeTypeList);
-
-    QString suffix = ConfigHandler().saveAsFileExtension();
-    if (suffix.isEmpty()) {
-        suffix = "png";
-    }
-    QString defaultMimeType =
-      QMimeDatabase().mimeTypeForFile("image." + suffix).name();
-    dialog.selectMimeTypeFilter(defaultMimeType);
-    dialog.setDefaultSuffix(suffix);
-    // Follow the format picked in the file type dropdown: use its suffix
-    // when the typed name has none, and swap the extension of a name that
-    // already has one (the Qt dialog does this itself, GTK's does not).
-    QObject::connect(&dialog,
-                     &QFileDialog::filterSelected,
-                     &dialog,
-                     [&dialog](const QString&) {
-                         QString newSuffix =
-                           QMimeDatabase()
-                             .mimeTypeForName(dialog.selectedMimeTypeFilter())
-                             .preferredSuffix();
-                         if (newSuffix.isEmpty()) {
-                             return;
-                         }
-                         dialog.setDefaultSuffix(newSuffix);
-                         QStringList files = dialog.selectedFiles();
-                         if (files.isEmpty()) {
-                             return;
-                         }
-                         QFileInfo info(files.constFirst());
-                         QString oldSuffix = info.suffix().toLower();
-                         if (oldSuffix != newSuffix &&
-                             QImageWriter::supportedImageFormats().contains(
-                               oldSuffix.toLatin1())) {
-                             dialog.selectFile(info.dir().filePath(
-                               info.completeBaseName() + "." + newSuffix));
-                         }
-                     });
-    if (dialog.exec() == QDialog::Accepted) {
-        return dialog.selectedFiles().constFirst();
-    } else {
-        return {};
-    }
 }
 
 void saveToClipboardMime(const QPixmap& capture, const QString& imageType)
@@ -380,13 +320,6 @@ bool saveToFilesystemGUI(const QPixmap& capture)
         }
     }
 #endif
-    if (!config.savePathFixed()) {
-        savePath = ShowSaveFileDialog(QObject::tr("Save screenshot"), savePath);
-    }
-    if (savePath == "") {
-        return okay;
-    }
-
     QFile file{ savePath };
     if (file.open(QIODevice::WriteOnly)) {
         QString saveExtension;

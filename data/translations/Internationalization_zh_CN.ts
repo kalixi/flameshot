@@ -3094,6 +3094,26 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
         <source>&amp;Open Save Path</source>
         <translation>打开保存路径(&amp;O)</translation>
     </message>
+    <message>
+        <location filename="../../src/widgets/trayicon.cpp" line="188"/>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <location filename="../../src/widgets/trayicon.cpp" line="189"/>
+        <source>Copy</source>
+        <translation>复制</translation>
+    </message>
+    <message>
+        <location filename="../../src/widgets/trayicon.cpp" line="190"/>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <location filename="../../src/widgets/trayicon.cpp" line="191"/>
+        <source>Undo</source>
+        <translation>撤销</translation>
+    </message>
 </context>
 <context>
     <name>UIcolorEditor</name>

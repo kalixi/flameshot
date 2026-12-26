@@ -98,7 +98,7 @@ static QMap<class QString, QSharedPointer<ValueHandler>>
     OPTION("uploadWithoutConfirmation"   ,Bool               ( false         )),
     OPTION("saveAfterCopy"               ,Bool               ( false         )),
     OPTION("savePath"                    ,ExistingDir        (               )),
-    OPTION("savePathFixed"               ,Bool               ( false         )),
+    OPTION("savePathFixed"               ,Bool               ( true          )),
     OPTION("saveAsFileExtension"         ,SaveFileExtension  (               )),
     OPTION("saveLastRegion"              ,Bool               ( false         )),
     OPTION("uploadHistoryMax"            ,LowerBoundedInt    ( 0, 25         )),
@@ -407,7 +407,7 @@ int ConfigHandler::toolSize(CaptureTool::Type toolType)
 
 QString ConfigHandler::filenamePatternDefault()
 {
-    return QStringLiteral("%F_%H-%M");
+    return QStringLiteral("Flameshot_%Y%m%d_%H%M%S");
 }
 
 void ConfigHandler::setDefaultSettings()

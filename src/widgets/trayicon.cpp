@@ -1,17 +1,12 @@
 #include "trayicon.h"
-#include "core/capturerequest.h"
 #include "core/flameshot.h"
 #include "core/flameshotdaemon.h"
-#include "core/qguiappcurrentscreen.h"
 #include "utils/confighandler.h"
 #include "utils/globalvalues.h"
 
-#include <QApplication>
-#include <QGuiApplication>
+#include <QCoreApplication>
 #include <QMenu>
-#include <QScreen>
 #include <QTimer>
-#include <QUrl>
 #include <QVersionNumber>
 
 #if defined(Q_OS_MACOS)
@@ -20,10 +15,8 @@
 
 TrayIcon::TrayIcon(QObject* parent)
   : QSystemTrayIcon(parent)
-  , m_screenMenu(nullptr)
 {
     initMenu();
-    initScreenMenu();
 
     setToolTip(QStringLiteral("Flameshot"));
 #if defined(Q_OS_MACOS)
@@ -90,7 +83,10 @@ TrayIcon::TrayIcon(QObject* parent)
     connect(ConfigHandler::getInstance(),
             &ConfigHandler::fileChanged,
             this,
-            [this]() { updateCaptureActionShortcut(); });
+            [this]() {
+                updateCaptureActionShortcut();
+                updateShortcutHints();
+            });
 }
 
 TrayIcon::~TrayIcon()
@@ -174,12 +170,26 @@ void TrayIcon::initMenu()
             Flameshot::instance(),
             &Flameshot::openSavePath);
 
+    auto addShortcutHint = [this](const QString& label, const QString& key) {
+        auto* action = new QAction(label, this);
+        action->setEnabled(false);
+        action->setProperty("shortcutKey", key);
+        m_shortcutHints.append(action);
+        m_menu->addAction(action);
+    };
+
     m_menu->addAction(m_captureAction);
     m_menu->addSeparator();
 #ifdef ENABLE_IMGUR
     m_menu->addAction(recentAction);
 #endif
     m_menu->addAction(openSavePathAction);
+    m_menu->addSeparator();
+    addShortcutHint(tr("Save"), QStringLiteral("TYPE_SAVE"));
+    addShortcutHint(tr("Copy"), QStringLiteral("TYPE_COPY"));
+    addShortcutHint(tr("Cancel"), QStringLiteral("TYPE_EXIT"));
+    addShortcutHint(tr("Undo"), QStringLiteral("TYPE_UNDO"));
+    updateShortcutHints();
 #if !defined(DISABLE_UPDATE_CHECKER)
     m_menu->addAction(m_appUpdates);
 #endif
@@ -189,14 +199,20 @@ void TrayIcon::initMenu()
 
 void TrayIcon::updateCaptureActionShortcut()
 {
-#if defined(Q_OS_MACOS)
     if (!m_captureAction) {
         return;
     }
 
     QString shortcut = ConfigHandler().shortcut("TAKE_SCREENSHOT");
     m_captureAction->setShortcut(QKeySequence(shortcut));
-#endif
+}
+
+void TrayIcon::updateShortcutHints()
+{
+    for (QAction* action : m_shortcutHints) {
+        QString key = action->property("shortcutKey").toString();
+        action->setShortcut(QKeySequence(ConfigHandler().shortcut(key)));
+    }
 }
 
 #if !defined(DISABLE_UPDATE_CHECKER)
@@ -218,51 +234,10 @@ void TrayIcon::updateCheckUpdatesMenuVisibility()
 }
 #endif
 
-void TrayIcon::initScreenMenu()
-{
-#ifndef Q_OS_MACOS
-    const QList<QScreen*> screens = QGuiApplication::screens();
-    if (screens.size() <= 1) {
-        return;
-    }
-
-    m_screenMenu = new QMenu(tr("Select Screen"));
-
-    m_menu->insertMenu(m_captureAction, m_screenMenu);
-
-    QScreen* currentScreen = QGuiAppCurrentScreen().currentScreen();
-    int currentIndex = screens.indexOf(currentScreen);
-
-    for (int i = 0; i < screens.size(); ++i) {
-        QScreen* screen = screens[i];
-        QRect geom = screen->geometry();
-        QString screenDescription = tr("Monitor %1: %2 (%3x%4)")
-                                      .arg(i + 1)
-                                      .arg(screen->name())
-                                      .arg(geom.width())
-                                      .arg(geom.height());
-
-        QAction* screenAction = m_screenMenu->addAction(screenDescription);
-        connect(screenAction, &QAction::triggered, this, [this, i]() {
-            // Wait and hide the menu
-            QTimer::singleShot(
-              100, this, [this, i]() { startGuiCaptureOnScreen(i); });
-        });
-    }
-#endif
-}
-
 void TrayIcon::startGuiCapture()
 {
     auto* widget = Flameshot::instance()->gui();
 #if !defined(DISABLE_UPDATE_CHECKER)
     FlameshotDaemon::instance()->showUpdateNotificationIfAvailable(widget);
 #endif
-}
-
-void TrayIcon::startGuiCaptureOnScreen(int screenIndex)
-{
-    CaptureRequest req(CaptureRequest::GRAPHICAL_MODE, 400);
-    req.setSelectedMonitor(screenIndex);
-    Flameshot::instance()->requestCapture(req);
 }

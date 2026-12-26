@@ -105,6 +105,14 @@ Only the English, Simplified Chinese and Traditional Chinese translations are
 shipped, and the language follows the system locale automatically. Edit
 `flameshot.ini` directly to change settings.
 
+Capture behavior in this build:
+
+- Saving writes directly to `~/Pictures/Screenshots/` as
+  `Flameshot_YYYYMMDD_hhmmss.png`; the save dialog is skipped.
+- The tray menu shows the configured save, copy, cancel and undo shortcuts.
+- The capture overlay covers the whole desktop, starts with the primary screen
+  selected, and the selection can be dragged to another monitor.
+
 ## Usage
 
 Executing the command `flameshot` without parameters will launch a running

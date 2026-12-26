@@ -5,6 +5,7 @@
 #include "widgets/colorpickerwidget.h"
 
 #include <QColor>
+#include <QDir>
 #include <QFileInfo>
 #include <QImageWriter>
 #include <QKeySequence>
@@ -262,6 +263,14 @@ bool ExistingDir::check(const QVariant& val)
 QVariant ExistingDir::fallback()
 {
     using SP = QStandardPaths;
+    QString pictures = SP::writableLocation(SP::PicturesLocation);
+    if (!pictures.isEmpty()) {
+        QString screenshots =
+          QDir(pictures).filePath(QStringLiteral("Screenshots"));
+        if (QDir().mkpath(screenshots)) {
+            return screenshots;
+        }
+    }
     for (auto location :
          { SP::PicturesLocation, SP::HomeLocation, SP::TempLocation }) {
         QString path = SP::writableLocation(location);
