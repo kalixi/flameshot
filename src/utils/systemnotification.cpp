@@ -75,6 +75,12 @@ void SystemNotification::sendMessage(const QString& text,
     if (nullptr != m_interface && m_interface->isValid()) {
         QList<QVariant> args;
         QVariantMap hintsMap;
+        // Let the notification server associate every message with the
+        // installed desktop entry. Without this hint GNOME falls back to a
+        // source keyed by PID and app name, which splits notifications sent
+        // from different processes into separate groups.
+        hintsMap[QStringLiteral("desktop-entry")] =
+          QStringLiteral("org.woodyshot.Woodyshot");
         if (!savePath.isEmpty()) {
             QUrl fullPath = QUrl::fromLocalFile(savePath);
             // allows the notification to be dragged and dropped
