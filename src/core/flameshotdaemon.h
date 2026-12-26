@@ -40,6 +40,11 @@ public:
       const QString& title = QStringLiteral("WoodyShot Info"),
       const int timeout = 5000);
 
+#if !(defined(Q_OS_MACOS) || defined(Q_OS_WIN))
+    QString shortcutsStatus() const;
+    void applyShortcuts();
+#endif
+
 #if !defined(DISABLE_UPDATE_CHECKER)
 public:
     void showUpdateNotificationIfAvailable(CaptureWidget* widget);

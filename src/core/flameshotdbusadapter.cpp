@@ -31,3 +31,13 @@ void FlameshotDBusAdapter::attachPin(const QByteArray& data)
 {
     FlameshotDaemon::instance()->attachPin(data);
 }
+
+QString FlameshotDBusAdapter::shortcutsStatus()
+{
+    return FlameshotDaemon::instance()->shortcutsStatus();
+}
+
+void FlameshotDBusAdapter::applyShortcuts()
+{
+    FlameshotDaemon::instance()->applyShortcuts();
+}

@@ -841,6 +841,11 @@ Please solve them manually in the configuration file.</source>
         <source>Unable to connect via DBus</source>
         <translation>无法使用 DBus 连接</translation>
     </message>
+    <message>
+        <source>Global shortcuts portal is not initialized</source>
+        <translation>全局快捷键门户尚未初始化</translation>
+    </message>
+
 </context>
 <context>
     <name>GeneneralConf</name>
@@ -2484,6 +2489,59 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
         <source>Enabled and started woodyshot@%1.service</source>
         <translation>已启用并启动 woodyshot@%1.service</translation>
     </message>
+    <message>
+        <source>Check or apply the global screenshot shortcuts.</source>
+        <translation>检查或提交全局截图快捷键。</translation>
+    </message>
+    <message>
+        <source>Check the shortcut configuration and portal state</source>
+        <translation>检查快捷键配置和门户状态</translation>
+    </message>
+    <message>
+        <source>Re-submit the shortcut settings to the desktop portal</source>
+        <translation>重新提交快捷键设置到桌面门户</translation>
+    </message>
+    <message>
+        <source>Set the shortcut that activates screenshot capture</source>
+        <translation>设置激活截图捕获的快捷键</translation>
+    </message>
+    <message>
+        <source>Set the shortcut that captures and pins a screenshot</source>
+        <translation>设置截图并固定的快捷键</translation>
+    </message>
+    <message>
+        <source>Invalid screenshot shortcut: %1</source>
+        <translation>无效的截图快捷键：%1</translation>
+    </message>
+    <message>
+        <source>Invalid screenshot-and-pin shortcut: %1</source>
+        <translation>无效的截图并固定快捷键：%1</translation>
+    </message>
+    <message>
+        <source>Take screenshot: %1</source>
+        <translation>激活截图：%1</translation>
+    </message>
+    <message>
+        <source>Take screenshot and pin: %1</source>
+        <translation>截图并固定：%1</translation>
+    </message>
+    <message>
+        <source>WoodyShot daemon is not reachable: %1</source>
+        <translation>无法连接 WoodyShot 后台服务：%1</translation>
+    </message>
+    <message>
+        <source>The desktop portal is only used on Linux.</source>
+        <translation>桌面门户仅在 Linux 上使用。</translation>
+    </message>
+    <message>
+        <source>Shortcut settings submitted to the desktop portal. Run &apos;woodyshot shortcuts --check&apos; to verify the result.</source>
+        <translation>快捷键设置已提交到桌面门户。运行 &apos;woodyshot shortcuts --check&apos; 检查结果。</translation>
+    </message>
+    <message>
+        <source>Submitting shortcuts through the desktop portal is only supported on Linux.</source>
+        <translation>仅 Linux 支持通过桌面门户提交快捷键。</translation>
+    </message>
+
 </context>
 <context>
     <name>RectangleTool</name>
@@ -3249,6 +3307,123 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
         <source>Capture screen and pin</source>
         <translation>截图并固定</translation>
     </message>
+    <message>
+        <source>D-Bus session bus is not available</source>
+        <translation>D-Bus 会话总线不可用</translation>
+    </message>
+    <message>
+        <source>D-Bus: %1</source>
+        <translation>D-Bus：%1</translation>
+    </message>
+    <message>
+        <source>connected</source>
+        <translation>已连接</translation>
+    </message>
+    <message>
+        <source>disconnected</source>
+        <translation>未连接</translation>
+    </message>
+    <message>
+        <source>Session: %1</source>
+        <translation>会话：%1</translation>
+    </message>
+    <message>
+        <source>none</source>
+        <translation>无</translation>
+    </message>
+    <message>
+        <source>State: %1</source>
+        <translation>状态：%1</translation>
+    </message>
+    <message>
+        <source>Take screenshot: %1</source>
+        <translation>激活截图：%1</translation>
+    </message>
+    <message>
+        <source>Take screenshot and pin: %1</source>
+        <translation>截图并固定：%1</translation>
+    </message>
+    <message>
+        <source>Portal shortcuts: %1</source>
+        <translation>门户快捷键：%1</translation>
+    </message>
+    <message>
+        <source>Last error: %1</source>
+        <translation>最近错误：%1</translation>
+    </message>
+    <message>
+        <source>no active session</source>
+        <translation>没有活动会话</translation>
+    </message>
+    <message>
+        <source>ListShortcuts returned no request handle</source>
+        <translation>ListShortcuts 未返回请求句柄</translation>
+    </message>
+    <message>
+        <source>ListShortcuts returned an invalid response</source>
+        <translation>ListShortcuts 返回了无效响应</translation>
+    </message>
+    <message>
+        <source>ListShortcuts failed: %1</source>
+        <translation>ListShortcuts 失败：%1</translation>
+    </message>
+    <message>
+        <source>unassigned</source>
+        <translation>未分配</translation>
+    </message>
+    <message>
+        <source>no shortcuts are currently registered</source>
+        <translation>当前没有已注册的快捷键</translation>
+    </message>
+    <message>
+        <source>bound</source>
+        <translation>已绑定</translation>
+    </message>
+    <message>
+        <source>binding</source>
+        <translation>绑定中</translation>
+    </message>
+    <message>
+        <source>session ready</source>
+        <translation>会话就绪</translation>
+    </message>
+    <message>
+        <source>starting</source>
+        <translation>启动中</translation>
+    </message>
+    <message>
+        <source>failed</source>
+        <translation>失败</translation>
+    </message>
+    <message>
+        <source>idle</source>
+        <translation>空闲</translation>
+    </message>
+    <message>
+        <source>Global shortcuts portal is not running</source>
+        <translation>全局快捷键门户未运行</translation>
+    </message>
+    <message>
+        <source>CreateSession returned no request handle</source>
+        <translation>CreateSession 未返回请求句柄</translation>
+    </message>
+    <message>
+        <source>Failed to create a global shortcuts session: %1</source>
+        <translation>创建全局快捷键会话失败：%1</translation>
+    </message>
+    <message>
+        <source>Global shortcuts portal returned no session handle</source>
+        <translation>全局快捷键门户未返回会话句柄</translation>
+    </message>
+    <message>
+        <source>BindShortcuts returned an invalid response</source>
+        <translation>BindShortcuts 返回了无效响应</translation>
+    </message>
+    <message>
+        <source>Failed to bind global shortcuts: %1</source>
+        <translation>绑定全局快捷键失败：%1</translation>
+    </message>
+
 </context>
 <context>
     <name>UIcolorEditor</name>

@@ -433,7 +433,6 @@ QString ConfigHandler::configFilePath() const
 bool ConfigHandler::setShortcut(const QString& actionName,
                                 const QString& shortcut)
 {
-    qDebug() << actionName;
     static QVector<QKeySequence> reservedShortcuts = {
 #if defined(Q_OS_MACOS)
         Qt::CTRL | Qt::Key_Backspace,
@@ -475,6 +474,7 @@ bool ConfigHandler::setShortcut(const QString& actionName,
     }
 done:
     m_settings.endGroup();
+    m_settings.sync();
     return !errorFlag;
 }
 

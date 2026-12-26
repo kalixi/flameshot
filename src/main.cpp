@@ -311,6 +311,9 @@ int main(int argc, char* argv[])
     CommandArgument systemdArgument(
       QStringLiteral("systemd"),
       QObject::tr("Install and start the systemd service."));
+    CommandArgument shortcutsArgument(
+      QStringLiteral("shortcuts"),
+      QObject::tr("Check or apply the global screenshot shortcuts."));
 
     // Options
     CommandOption pathOption(
@@ -387,6 +390,20 @@ int main(int argc, char* argv[])
       "system",
       QObject::tr("Install a system-wide service for the given desktop user"),
       QStringLiteral("user"));
+    CommandOption shortcutsCheckOption(
+      "check",
+      QObject::tr("Check the shortcut configuration and portal state"));
+    CommandOption shortcutsApplyOption(
+      "apply",
+      QObject::tr("Re-submit the shortcut settings to the desktop portal"));
+    CommandOption shortcutsScreenshotOption(
+      "take-screenshot",
+      QObject::tr("Set the shortcut that activates screenshot capture"),
+      QStringLiteral("shortcut"));
+    CommandOption shortcutsPinOption(
+      "take-screenshot-pin",
+      QObject::tr("Set the shortcut that captures and pins a screenshot"),
+      QStringLiteral("shortcut"));
 
     // Add checkers
     auto colorChecker = [](const QString& colorCode) -> bool {
@@ -457,6 +474,7 @@ int main(int argc, char* argv[])
     parser.AddArgument(configArgument);
     parser.AddArgument(installArgument);
     parser.AddArgument(systemdArgument, installArgument);
+    parser.AddArgument(shortcutsArgument);
     auto helpOption = parser.addHelpOption();
     auto versionOption = parser.addVersionOption();
     parser.AddOptions({ pathOption,
@@ -494,6 +512,11 @@ int main(int argc, char* argv[])
                         systemdNoStartOption,
                         systemdSystemOption },
                       systemdArgument);
+    parser.AddOptions({ shortcutsCheckOption,
+                        shortcutsApplyOption,
+                        shortcutsScreenshotOption,
+                        shortcutsPinOption },
+                      shortcutsArgument);
     // Parse
     if (!parser.parse(qApp->arguments())) {
         goto finish;
@@ -668,6 +691,100 @@ int main(int argc, char* argv[])
           SystemdInstaller::run(start, uninstall, systemUser);
         delete qApp;
         return installExitCode;
+    } else if (parser.isSet(shortcutsArgument)) { // SHORTCUTS
+        const QString screenshotShortcut =
+          parser.value(shortcutsScreenshotOption);
+        const QString pinShortcut = parser.value(shortcutsPinOption);
+        const bool check = parser.isSet(shortcutsCheckOption) ||
+                           (!parser.isSet(shortcutsApplyOption) &&
+                            screenshotShortcut.isEmpty() &&
+                            pinShortcut.isEmpty());
+        const bool apply = parser.isSet(shortcutsApplyOption);
+
+        ConfigHandler config;
+        if (!screenshotShortcut.isEmpty() &&
+            !config.setShortcut(QStringLiteral("TAKE_SCREENSHOT"),
+                                screenshotShortcut)) {
+            AbstractLogger::error()
+              << QObject::tr("Invalid screenshot shortcut: %1")
+                   .arg(screenshotShortcut);
+            delete qApp;
+            return 1;
+        }
+        if (!pinShortcut.isEmpty() &&
+            !config.setShortcut(QStringLiteral("TAKE_SCREENSHOT_PIN"),
+                                pinShortcut)) {
+            AbstractLogger::error()
+              << QObject::tr("Invalid screenshot-and-pin shortcut: %1")
+                   .arg(pinShortcut);
+            delete qApp;
+            return 1;
+        }
+
+        if (check) {
+            QTextStream(stdout)
+              << QObject::tr("Take screenshot: %1")
+                   .arg(config.shortcut(QStringLiteral("TAKE_SCREENSHOT")))
+              << '\n'
+              << QObject::tr("Take screenshot and pin: %1")
+                   .arg(config.shortcut(
+                     QStringLiteral("TAKE_SCREENSHOT_PIN")))
+              << '\n';
+#if !defined(Q_OS_MACOS) && !defined(Q_OS_WIN)
+            QDBusMessage statusCall = QDBusMessage::createMethodCall(
+              QStringLiteral("org.woodyshot.Woodyshot"),
+              QStringLiteral("/"),
+              QStringLiteral("org.woodyshot.Woodyshot"),
+              QStringLiteral("shortcutsStatus"));
+            const QDBusMessage statusReply =
+              QDBusConnection::sessionBus().call(statusCall, QDBus::Block, 6000);
+            if (statusReply.type() == QDBusMessage::ErrorMessage) {
+                AbstractLogger::error()
+                  << QObject::tr("WoodyShot daemon is not reachable: %1")
+                       .arg(statusReply.errorMessage());
+                delete qApp;
+                return 1;
+            }
+            if (!statusReply.arguments().isEmpty()) {
+                QTextStream(stdout)
+                  << statusReply.arguments().constFirst().toString() << '\n';
+            }
+#else
+            QTextStream(stdout)
+              << QObject::tr("The desktop portal is only used on Linux.")
+              << '\n';
+#endif
+        }
+
+        if (apply) {
+#if !defined(Q_OS_MACOS) && !defined(Q_OS_WIN)
+            QDBusMessage applyCall = QDBusMessage::createMethodCall(
+              QStringLiteral("org.woodyshot.Woodyshot"),
+              QStringLiteral("/"),
+              QStringLiteral("org.woodyshot.Woodyshot"),
+              QStringLiteral("applyShortcuts"));
+            const QDBusMessage applyReply =
+              QDBusConnection::sessionBus().call(applyCall, QDBus::Block, 2000);
+            if (applyReply.type() == QDBusMessage::ErrorMessage) {
+                AbstractLogger::error()
+                  << QObject::tr("WoodyShot daemon is not reachable: %1")
+                       .arg(applyReply.errorMessage());
+                delete qApp;
+                return 1;
+            }
+            QTextStream(stdout)
+              << QObject::tr("Shortcut settings submitted to the desktop "
+                             "portal. Run 'woodyshot shortcuts --check' to "
+                             "verify the result.")
+              << '\n';
+#else
+            AbstractLogger::error()
+              << QObject::tr("Submitting shortcuts through the desktop portal "
+                             "is only supported on Linux.");
+            delete qApp;
+            return 1;
+#endif
+        }
     } else if (parser.isSet(configArgument)) { // CONFIG
         bool autostart = parser.isSet(autostartOption);
         bool notification = parser.isSet(notificationOption);

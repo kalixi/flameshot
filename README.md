@@ -99,6 +99,36 @@ such as `WAYLAND_DISPLAY=wayland-0` and `QT_QPA_PLATFORM=wayland`.
 When the command is run from the AppImage, the AppImage itself is copied, so
 the installed service does not depend on where the AppImage was downloaded.
 
+## Global shortcuts
+
+On Linux, WoodyShot registers the two screenshot actions with the desktop
+portal's GlobalShortcuts interface. The defaults are `Ctrl+Shift+X` for
+activate screenshot and `Ctrl+Shift+P` for screenshot and pin to desktop.
+
+Check the configured keys and the portal's current registration:
+
+```shell
+woodyshot shortcuts --check
+```
+
+Re-submit the shortcuts to the portal after the daemon or portal restarted:
+
+```shell
+woodyshot shortcuts --apply
+```
+
+Change a key and submit it in one command:
+
+```shell
+woodyshot shortcuts --take-screenshot "Ctrl+Shift+X" \
+  --take-screenshot-pin "Ctrl+Shift+P" --apply
+```
+
+The first registration on GNOME opens a confirmation dialog from the desktop
+portal; accept it to let the shortcuts take effect. `--check` prints the
+daemon's session state, the configured keys and the keys currently registered
+with the portal.
+
 ## Configuration
 
 Linux: `~/.config/woodyshot/woodyshot.ini`

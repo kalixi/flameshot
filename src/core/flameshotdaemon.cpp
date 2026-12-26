@@ -120,6 +120,24 @@ void FlameshotDaemon::start()
     }
 }
 
+#if !defined(Q_OS_MACOS) && !defined(Q_OS_WIN)
+QString FlameshotDaemon::shortcutsStatus() const
+{
+    if (!m_shortcutsPortal) {
+        return tr("Global shortcuts portal is not initialized");
+    }
+    return m_shortcutsPortal->status();
+}
+
+void FlameshotDaemon::applyShortcuts()
+{
+    if (!m_shortcutsPortal) {
+        return;
+    }
+    m_shortcutsPortal->apply();
+}
+#endif
+
 void FlameshotDaemon::createPin(const QPixmap& capture, QRect geometry)
 {
     if (instance()) {
