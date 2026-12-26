@@ -287,14 +287,22 @@ if (USE_MONOCHROME_ICON)
     target_compile_definitions(woodyshot PRIVATE USE_MONOCHROME_ICON)
 endif ()
 
+set(COPIED_QM_FILES)
 foreach (FILE ${QM_FILES})
     get_filename_component(F_NAME ${FILE} NAME)
+    set(COPIED_FILE ${CMAKE_CURRENT_BINARY_DIR}/translations/${F_NAME})
     add_custom_command(
-            TARGET woodyshot
-            POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_CURRENT_BINARY_DIR}/${F_NAME}
-            ${CMAKE_CURRENT_BINARY_DIR}/translations/${F_NAME})
+            OUTPUT ${COPIED_FILE}
+            COMMAND ${CMAKE_COMMAND} -E make_directory
+                    ${CMAKE_CURRENT_BINARY_DIR}/translations
+            COMMAND ${CMAKE_COMMAND} -E copy
+                    ${CMAKE_CURRENT_BINARY_DIR}/${F_NAME} ${COPIED_FILE}
+            DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/${F_NAME}
+            VERBATIM)
+    list(APPEND COPIED_QM_FILES ${COPIED_FILE})
 endforeach ()
+add_custom_target(woodyshot_translations ALL DEPENDS ${COPIED_QM_FILES})
+add_dependencies(woodyshot woodyshot_translations)
 
 # ######################################################################################################################
 # Installation instructions

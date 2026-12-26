@@ -72,24 +72,30 @@ console. Use `woodyshot-cli.exe` when console output is needed.
 ## systemd service
 
 The background tray process can be installed as a user service or as a
-system-level template.
+system-level template directly from the command line. The command copies the
+running binary into `~/.local/bin/woodyshot` (or `/usr/local/bin/woodyshot` for
+a system service) and writes the unit file, so it does not depend on the source
+or deployment directory.
 
 User service, started with the graphical session:
 
 ```shell
-./scripts/install-systemd.sh --user
+woodyshot install systemd
 ```
 
-System service, running as a desktop user. Install `woodyshot` in
-`/usr/local/bin` or `/usr/bin` first:
+System service, running as a desktop user:
 
 ```shell
-sudo ./scripts/install-systemd.sh --system "$USER"
+sudo woodyshot install systemd --system "$USER"
 ```
 
-Both forms accept `--uninstall`. The system unit reads
+Use `--no-start` to write the files without enabling or starting the service,
+and `--uninstall` to stop and remove it. The system unit reads
 `/etc/default/woodyshot`; use it to override `DISPLAY` or set Wayland values
 such as `WAYLAND_DISPLAY=wayland-0` and `QT_QPA_PLATFORM=wayland`.
+
+When the command is run from the AppImage, the AppImage itself is copied, so
+the installed service does not depend on where the AppImage was downloaded.
 
 ## Configuration
 

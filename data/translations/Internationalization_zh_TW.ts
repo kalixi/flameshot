@@ -2291,6 +2291,106 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
         <source>Change the tool&apos;s thickness</source>
         <translation type="obsolete">改變工具的寬度</translation>
     </message>
+    <message>
+        <source>Install a desktop integration.</source>
+        <translation>安裝桌面整合。</translation>
+    </message>
+    <message>
+        <source>Install and start the systemd service.</source>
+        <translation>安裝並啟動 systemd 服務。</translation>
+    </message>
+    <message>
+        <source>Stop and remove the installed systemd service</source>
+        <translation>停止並移除已安裝的 systemd 服務</translation>
+    </message>
+    <message>
+        <source>Write the files without enabling or starting the service</source>
+        <translation>只寫入檔案，不啟用或啟動服務</translation>
+    </message>
+    <message>
+        <source>Install a system-wide service for the given desktop user</source>
+        <translation>為指定桌面使用者安裝系統級服務</translation>
+    </message>
+    <message>
+        <source>Missing install target. Use &apos;woodyshot install systemd&apos;.</source>
+        <translation>缺少安裝目標。請使用 &apos;woodyshot install systemd&apos;。</translation>
+    </message>
+    <message>
+        <source>The systemd integration is only available on Linux.</source>
+        <translation>systemd 整合僅適用於 Linux。</translation>
+    </message>
+    <message>
+        <source>Cannot find the running executable: %1</source>
+        <translation>找不到正在執行的可執行檔：%1</translation>
+    </message>
+    <message>
+        <source>Cannot replace the installed binary: %1</source>
+        <translation>無法替換已安裝的執行檔：%1</translation>
+    </message>
+    <message>
+        <source>Cannot copy %1 to %2</source>
+        <translation>無法將 %1 複製到 %2</translation>
+    </message>
+    <message>
+        <source>Cannot make %1 executable</source>
+        <translation>無法將 %1 設為可執行</translation>
+    </message>
+    <message>
+        <source>Cannot run systemctl</source>
+        <translation>無法執行 systemctl</translation>
+    </message>
+    <message>
+        <source>systemctl did not finish</source>
+        <translation>systemctl 未在限定時間內完成</translation>
+    </message>
+    <message>
+        <source>systemctl failed</source>
+        <translation>systemctl 執行失敗</translation>
+    </message>
+    <message>
+        <source>Do not run the user service installer as root; use --system USER for a system-wide service.</source>
+        <translation>請不要以 root 身分安裝使用者服務；如需系統級服務，請使用 --system USER。</translation>
+    </message>
+    <message>
+        <source>Cannot write %1</source>
+        <translation>無法寫入 %1</translation>
+    </message>
+    <message>
+        <source>Installed %1</source>
+        <translation>已安裝 %1</translation>
+    </message>
+    <message>
+        <source>Service files written; run &apos;systemctl --user enable --now woodyshot.service&apos; to start it.</source>
+        <translation>服務檔案已寫入；執行 &apos;systemctl --user enable --now woodyshot.service&apos; 啟動服務。</translation>
+    </message>
+    <message>
+        <source>Enabled and started woodyshot.service</source>
+        <translation>已啟用並啟動 woodyshot.service</translation>
+    </message>
+    <message>
+        <source>Cannot remove %1</source>
+        <translation>無法移除 %1</translation>
+    </message>
+    <message>
+        <source>Removed %1</source>
+        <translation>已移除 %1</translation>
+    </message>
+    <message>
+        <source>Run the system service installer as root (for example with sudo).</source>
+        <translation>請以 root 身分（例如使用 sudo）執行系統服務安裝程式。</translation>
+    </message>
+    <message>
+        <source>Invalid desktop user: %1</source>
+        <translation>無效的桌面使用者：%1</translation>
+    </message>
+    <message>
+        <source>Service files written; run &apos;systemctl enable --now woodyshot@%1.service&apos; to start it.</source>
+        <translation>服務檔案已寫入；執行 &apos;systemctl enable --now woodyshot@%1.service&apos; 啟動服務。</translation>
+    </message>
+    <message>
+        <source>Enabled and started woodyshot@%1.service</source>
+        <translation>已啟用並啟動 woodyshot@%1.service</translation>
+    </message>
 </context>
 <context>
     <name>RectangleTool</name>

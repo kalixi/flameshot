@@ -23,6 +23,7 @@ target_sources(
           desktopfileparse.cpp
           desktopinfo.cpp
           pathinfo.cpp
+          systemdinstaller.cpp
           colorutils.cpp
           history.cpp
           strfparse.cpp

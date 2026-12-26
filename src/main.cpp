@@ -11,6 +11,7 @@
 #include "utils/confighandler.h"
 #include "utils/filenamehandler.h"
 #include "utils/pathinfo.h"
+#include "utils/systemdinstaller.h"
 #include "utils/valuehandler.h"
 
 #if !(defined(Q_OS_MACOS) || defined(Q_OS_WIN))
@@ -274,6 +275,12 @@ int main(int argc, char* argv[])
     CommandArgument screenArgument(
       QStringLiteral("screen"),
       QObject::tr("Capture a screenshot of the specified monitor."));
+    CommandArgument installArgument(
+      QStringLiteral("install"),
+      QObject::tr("Install a desktop integration."));
+    CommandArgument systemdArgument(
+      QStringLiteral("systemd"),
+      QObject::tr("Install and start the systemd service."));
 
     // Options
     CommandOption pathOption(
@@ -340,6 +347,16 @@ int main(int argc, char* argv[])
     CommandOption editOption(
       { "e", "edit" },
       QObject::tr("Interactively select and edit the screenshot region"));
+    CommandOption systemdUninstallOption(
+      "uninstall",
+      QObject::tr("Stop and remove the installed systemd service"));
+    CommandOption systemdNoStartOption(
+      "no-start",
+      QObject::tr("Write the files without enabling or starting the service"));
+    CommandOption systemdSystemOption(
+      "system",
+      QObject::tr("Install a system-wide service for the given desktop user"),
+      QStringLiteral("user"));
 
     // Add checkers
     auto colorChecker = [](const QString& colorCode) -> bool {
@@ -408,6 +425,8 @@ int main(int argc, char* argv[])
     parser.AddArgument(screenArgument);
     parser.AddArgument(fullArgument);
     parser.AddArgument(configArgument);
+    parser.AddArgument(installArgument);
+    parser.AddArgument(systemdArgument, installArgument);
     auto helpOption = parser.addHelpOption();
     auto versionOption = parser.addVersionOption();
     parser.AddOptions({ pathOption,
@@ -441,6 +460,10 @@ int main(int argc, char* argv[])
                         contrastColorOption,
                         checkOption },
                       configArgument);
+    parser.AddOptions({ systemdUninstallOption,
+                        systemdNoStartOption,
+                        systemdSystemOption },
+                      systemdArgument);
     // Parse
     if (!parser.parse(qApp->arguments())) {
         goto finish;
@@ -600,6 +623,21 @@ int main(int argc, char* argv[])
             delete qApp;
             return screenExitCode;
         }
+    } else if (parser.isSet(installArgument)) {
+        if (!parser.isSet(systemdArgument)) {
+            AbstractLogger::error()
+              << QObject::tr("Missing install target. Use 'woodyshot install "
+                             "systemd'.");
+            delete qApp;
+            return 1;
+        }
+        const bool uninstall = parser.isSet(systemdUninstallOption);
+        const bool start = !parser.isSet(systemdNoStartOption);
+        const QString systemUser = parser.value(systemdSystemOption);
+        const int installExitCode =
+          SystemdInstaller::run(start, uninstall, systemUser);
+        delete qApp;
+        return installExitCode;
     } else if (parser.isSet(configArgument)) { // CONFIG
         bool autostart = parser.isSet(autostartOption);
         bool notification = parser.isSet(notificationOption);
