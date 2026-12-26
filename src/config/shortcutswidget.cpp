@@ -265,14 +265,14 @@ void ShortcutsWidget::checkPrintScreenForcesSnipping()
     if (!isPrintScreenKeyForSnippingDisabled() &&
         !ConfigHandler().ignorePrntScrForcesSnipping()) {
         QMessageBox msgBox;
-        msgBox.setWindowTitle("Woodyshot");
+        msgBox.setWindowTitle("WoodyShot");
         msgBox.setIcon(QMessageBox::Question);
         msgBox.setText(tr("It seems, that Windows forces to open its screenshot"
                           " tool when the 'Print Screen' key is pressed. Would "
-                          "you like to disable this so that Woodyshot can use "
+                          "you like to disable this so that WoodyShot can use "
                           "the 'Print Screen' key?") +
                        "\n\n" +
-                       tr("Woodyshot must be restarted for changes to take "
+                       tr("WoodyShot must be restarted for changes to take "
                           "effect."));
         QPushButton* yesBtn = msgBox.addButton(QMessageBox::Yes);
         QPushButton* noBtn = msgBox.addButton(QMessageBox::No);
@@ -285,7 +285,7 @@ void ShortcutsWidget::checkPrintScreenForcesSnipping()
         if (msgBox.clickedButton() == yesBtn) {
             if (!disablePrintScreenKeyForSnipping()) {
                 QMessageBox::warning(
-                  this, "Woodyshot", tr("The registry could not be changed!"));
+                  this, "WoodyShot", tr("The registry could not be changed!"));
             }
         } else if (msgBox.clickedButton() == noDontAskAgainBtn) {
             ConfigHandler().setIgnorePrntScrForcesSnipping(true);
@@ -316,11 +316,11 @@ bool ShortcutsWidget::disablePrintScreenKeyForSnipping()
 void ShortcutsWidget::initMsScreenclipCheckbox()
 {
     m_registerMsScreenclip =
-      new QCheckBox(tr("Register Woodyshot as MS-SCREENCLIP application "
+      new QCheckBox(tr("Register WoodyShot as MS-SCREENCLIP application "
                        "(administrator privileges required)"),
                     this);
     m_registerMsScreenclip->setToolTip(
-      tr("After registering, you can select Woodyshot as the default "
+      tr("After registering, you can select WoodyShot as the default "
          "screenshot application in Windows Settings."));
     m_registerMsScreenclip->setChecked(isMsScreenclipRegistered());
     m_layout->addWidget(m_registerMsScreenclip);
@@ -331,9 +331,9 @@ void ShortcutsWidget::initMsScreenclipCheckbox()
               if (!registerMsScreenclip()) {
                   QMessageBox::warning(
                     this,
-                    "Woodyshot",
+                    "WoodyShot",
                     tr("The registry could not be changed!") + "\n" +
-                      tr("You may start Woodyshot as administrator ONCE and "
+                      tr("You may start WoodyShot as administrator ONCE and "
                          "try again!"));
                   m_registerMsScreenclip->setChecked(false);
               }
@@ -341,9 +341,9 @@ void ShortcutsWidget::initMsScreenclipCheckbox()
               if (!unregisterMsScreenclip()) {
                   QMessageBox::warning(
                     this,
-                    "Woodyshot",
+                    "WoodyShot",
                     tr("The registry could not be changed!") + "\n" +
-                      tr("You may start Woodyshot as administrator ONCE and "
+                      tr("You may start WoodyShot as administrator ONCE and "
                          "try again!"));
                   m_registerMsScreenclip->setChecked(true);
               }

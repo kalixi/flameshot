@@ -135,11 +135,11 @@ void configureTranslation(QTranslator& translator, QTranslator& qtTranslator)
         if (ConfigHandler().uiLanguage() == QStringLiteral("auto")) {
             QLocale l;
             qWarning() << QStringLiteral(
-                            "No Woodyshot translation found for %1")
+                            "No WoodyShot translation found for %1")
                             .arg(l.uiLanguages().join(", "));
         } else {
             qWarning() << QStringLiteral(
-                            "No Woodyshot translation found for %1")
+                            "No WoodyShot translation found for %1")
                             .arg(ConfigHandler().uiLanguage());
         }
     }

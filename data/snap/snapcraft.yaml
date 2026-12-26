@@ -5,7 +5,7 @@ adopt-info: woodyshot
 base: core18
 summary: Powerful yet simple to use screenshot software
 description: |
-  A powerful open source screenshot and annotation tool for Linux, Woodyshot
+  A powerful open source screenshot and annotation tool for Linux, WoodyShot
   has a varied set of markup tools available, which include Freehand drawing,
   Lines, Arrows, Boxes, Circles, Highlighting, Blur. Additionally, you can
   customise the color, size and/or thickness of many of these image annotation
@@ -21,7 +21,7 @@ architectures:
 apps:
   woodyshot:
     command: woodyshot
-    desktop: usr/share/applications/org.woodyshot.Woodyshot.desktop
+    desktop: usr/share/applications/org.woodyshot.WoodyShot.desktop
     extensions:
       - kde-neon
     environment:
@@ -63,9 +63,9 @@ parts:
     override-build: |
       snapcraftctl build
       # Correct the Icon path
-      sed -i 's|^Exec=woodyshot|Exec=/snap/bin/org.woodyshot.Woodyshot|' ${SNAPCRAFT_PART_INSTALL}/usr/share/applications/org.woodyshot.Woodyshot.desktop
-      sed -i 's|^Icon=.*|Icon=${SNAP}/usr/share/icons/hicolor/scalable/apps/org.woodyshot.Woodyshot.svg|' ${SNAPCRAFT_PART_INSTALL}/usr/share/applications/org.woodyshot.Woodyshot.desktop
-      sed -i 's/^\(Name\(\[.\+\]\)\?=.*\)$/\1 (Snappy Edition)/g' ${SNAPCRAFT_PART_INSTALL}/usr/share/applications/org.woodyshot.Woodyshot.desktop
+      sed -i 's|^Exec=woodyshot|Exec=/snap/bin/org.woodyshot.WoodyShot|' ${SNAPCRAFT_PART_INSTALL}/usr/share/applications/org.woodyshot.WoodyShot.desktop
+      sed -i 's|^Icon=.*|Icon=${SNAP}/usr/share/icons/hicolor/scalable/apps/org.woodyshot.WoodyShot.svg|' ${SNAPCRAFT_PART_INSTALL}/usr/share/applications/org.woodyshot.WoodyShot.desktop
+      sed -i 's/^\(Name\(\[.\+\]\)\?=.*\)$/\1 (Snappy Edition)/g' ${SNAPCRAFT_PART_INSTALL}/usr/share/applications/org.woodyshot.WoodyShot.desktop
     build-packages:
       - g++
       - make
@@ -105,4 +105,4 @@ slots:
   dbus-woodyshot:
     interface: dbus
     bus: session
-    name: org.woodyshot.Woodyshot
+    name: org.woodyshot.WoodyShot

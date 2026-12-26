@@ -80,7 +80,7 @@ QString desktopContents(const QString& executablePath)
 {
     return QStringLiteral(
              "[Desktop Entry]\n"
-             "Name=Woodyshot\n"
+             "Name=WoodyShot\n"
              "Comment=Powerful yet simple to use screenshot software.\n"
              "Exec=%1\n"
              "Icon=org.woodyshot.Woodyshot\n"
@@ -101,7 +101,7 @@ QString userUnitContents()
 {
     return QStringLiteral(
              "[Unit]\n"
-             "Description=Woodyshot screenshot daemon\n"
+             "Description=WoodyShot screenshot daemon\n"
              "After=graphical-session.target\n"
              "PartOf=graphical-session.target\n"
              "\n"
@@ -119,7 +119,7 @@ QString systemUnitContents()
 {
     return QStringLiteral(
              "[Unit]\n"
-             "Description=Woodyshot screenshot daemon for %i\n"
+             "Description=WoodyShot screenshot daemon for %i\n"
              "After=graphical.target\n"
              "Wants=graphical.target\n"
              "\n"

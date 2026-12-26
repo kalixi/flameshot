@@ -101,7 +101,7 @@ _woodyshot() {
         "screen:Capture a single screen (one monitor)"
         "full:Capture the entire desktop (all monitors)"
         "launcher:Open the capture launcher"
-        "config:Configure Woodyshot"
+        "config:Configure WoodyShot"
     )
 
     _arguments -C -s -S -n \

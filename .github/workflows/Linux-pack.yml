@@ -394,20 +394,20 @@ jobs:
           export QMAKE=/usr/lib/qt6/bin/qmake
           ${PWD}/linuxdeploy-x86_64.AppImage --appdir ${APPIMAGE_DST_PATH} --plugin qt --output appimage
 
-          mv $GITHUB_WORKSPACE/Woodyshot-${VERSION}-x86_64.AppImage $GITHUB_WORKSPACE/Woodyshot-${VERSION}.x86_64.AppImage
+          mv $GITHUB_WORKSPACE/WoodyShot-${VERSION}-x86_64.AppImage $GITHUB_WORKSPACE/WoodyShot-${VERSION}.x86_64.AppImage
 
       - name: SHA256Sum of appimage package
         run: |
           cd "$GITHUB_WORKSPACE/" || { >&2 echo "Cannot cd to '$GITHUB_WORKSPACE/'!"; exit 11 ; }
-          sha256sum Woodyshot-${VERSION}.x86_64.AppImage | tee Woodyshot-${VERSION}.x86_64.AppImage.sha256sum
+          sha256sum WoodyShot-${VERSION}.x86_64.AppImage | tee WoodyShot-${VERSION}.x86_64.AppImage.sha256sum
 
       - name: Artifact Upload
         uses: actions/upload-artifact@v7
         with:
           name: ${{ env.PRODUCT }}-${{ env.VER_INFO }}-artifact-appimage-x86_64
           path: |
-            ${{ github.workspace }}/Woodyshot-*.x86_64.AppImage
-            ${{ github.workspace }}/Woodyshot-*.x86_64.AppImage.sha256sum
+            ${{ github.workspace }}/WoodyShot-*.x86_64.AppImage
+            ${{ github.workspace }}/WoodyShot-*.x86_64.AppImage.sha256sum
           overwrite: true
 
   flatpak-pack:
@@ -476,18 +476,18 @@ jobs:
 
           flatpak-builder --user --disable-rofiles-fuse --repo=repo --force-clean flatpak_app ${MANIFEST_PATH} --install-deps-from=flathub
           flatpak build-bundle repo ${BUNDLE} --runtime-repo=${RUNTIME_REPO} ${APP_ID} ${BRANCH}
-          mv $GITHUB_WORKSPACE/org.woodyshot.Woodyshot_${VERSION}_x86_64.flatpak $GITHUB_WORKSPACE/org.woodyshot.Woodyshot-${VERSION}.x86_64.flatpak
+          mv $GITHUB_WORKSPACE/org.woodyshot.Woodyshot_${VERSION}_x86_64.flatpak $GITHUB_WORKSPACE/org.woodyshot.WoodyShot-${VERSION}.x86_64.flatpak
       - name: SHA256Sum of flatpak package
         run: |
           cd "$GITHUB_WORKSPACE/" || { >&2 echo "Cannot cd to '$GITHUB_WORKSPACE/'!"; exit 11 ; }
-          sha256sum org.woodyshot.Woodyshot-${VERSION}.x86_64.flatpak | tee org.woodyshot.Woodyshot-${VERSION}.x86_64.flatpak.sha256sum
+          sha256sum org.woodyshot.WoodyShot-${VERSION}.x86_64.flatpak | tee org.woodyshot.WoodyShot-${VERSION}.x86_64.flatpak.sha256sum
       - name: Artifact Upload
         uses: actions/upload-artifact@v7
         with:
           name: ${{ env.PRODUCT }}-${{ env.VER_INFO }}-artifact-flatpak-x86_64
           path: |
-            ${{ github.workspace }}/org.woodyshot.Woodyshot-*.x86_64.flatpak
-            ${{ github.workspace }}/org.woodyshot.Woodyshot-*.x86_64.flatpak.sha256sum
+            ${{ github.workspace }}/org.woodyshot.WoodyShot-*.x86_64.flatpak
+            ${{ github.workspace }}/org.woodyshot.WoodyShot-*.x86_64.flatpak.sha256sum
           overwrite: true
 
   snap-pack:

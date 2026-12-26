@@ -408,7 +408,7 @@ int ConfigHandler::toolSize(CaptureTool::Type toolType)
 
 QString ConfigHandler::filenamePatternDefault()
 {
-    return QStringLiteral("Woodyshot_%Y%m%d_%H%M%S");
+    return QStringLiteral("WoodyShot_%Y%m%d_%H%M%S");
 }
 
 void ConfigHandler::setDefaultSettings()

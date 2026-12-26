@@ -6,7 +6,7 @@ Summary: Powerful yet simple to use screenshot software
 License: GPL-3.0-or-later
 URL:     https://github.com/flameshot-org/flameshot
 Source0: %{url}/archive/v%{version}/%{name}-%{version}.tar.gz
-Vendor:  Woodyshot
+Vendor:  WoodyShot
 
 BuildRequires: git
 BuildRequires: cmake

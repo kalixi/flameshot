@@ -48,7 +48,7 @@ SystemNotification::SystemNotification(QObject* parent)
 void SystemNotification::sendMessage(const QString& text,
                                      const QString& savePath)
 {
-    sendMessage(text, tr("Woodyshot Info"), savePath);
+    sendMessage(text, tr("WoodyShot Info"), savePath);
 }
 
 void SystemNotification::sendMessage(const QString& text,

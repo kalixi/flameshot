@@ -49,12 +49,12 @@ SetShortcutDialog::SetShortcutDialog(QDialog* parent,
          shortcutName == "TAKE_SCREENSHOT_PIN") &&
         restartMessageAdded == false) {
         msg +=
-          "\n" + tr("Woodyshot must be restarted for changes to take effect.");
+          "\n" + tr("WoodyShot must be restarted for changes to take effect.");
         restartMessageAdded = true;
     }
     if (shortcutName == "SCREENSHOT_HISTORY" && restartMessageAdded == false) {
         msg +=
-          "\n" + tr("Woodyshot must be restarted for changes to take effect.");
+          "\n" + tr("WoodyShot must be restarted for changes to take effect.");
         restartMessageAdded = true;
     }
 

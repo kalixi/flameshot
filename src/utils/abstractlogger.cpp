@@ -131,7 +131,7 @@ QString AbstractLogger::messageHeader(Channel channel, Target target)
 
     if (target == Notification) {
         messageChannel[0] = messageChannel[0].toUpper();
-        return "Woodyshot " + messageChannel;
+        return "WoodyShot " + messageChannel;
     } else {
         return "woodyshot: " + messageChannel + ": ";
     }

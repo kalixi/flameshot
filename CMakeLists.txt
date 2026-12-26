@@ -3,14 +3,14 @@ cmake_minimum_required(VERSION 3.22)
 
 set(FLAMESHOT_VERSION 15.0.0)
 
-# Woodyshot
+# WoodyShot
 set(GIT_API_URL "https://api.github.com/repos/flameshot-org/flameshot/releases/latest")
 
 project(
   woodyshot
   VERSION ${FLAMESHOT_VERSION}
   LANGUAGES CXX)
-set(PROJECT_NAME_CAPITALIZED "Woodyshot")
+set(PROJECT_NAME_CAPITALIZED "WoodyShot")
 
 include(FetchContent)
 #Must be set before fetching external content!
@@ -116,11 +116,11 @@ endif()
 add_subdirectory(src)
 
 # CPack
-set(CPACK_PACKAGE_VENDOR "Woodyshot")
+set(CPACK_PACKAGE_VENDOR "WoodyShot")
 set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Simple screenshot software.")
 set(CPACK_PACKAGE_VERSION ${PROJECT_VERSION})
 set(CPACK_PACKAGE_HOMEPAGE_URL "")
-set(CPACK_PACKAGE_CONTACT "Woodyshot developers")
+set(CPACK_PACKAGE_CONTACT "WoodyShot developers")
 set(CPACK_PACKAGE_ICON "${CMAKE_SOURCE_DIR}/data/img/app/org.woodyshot.Woodyshot.svg") # TODO: Can any generator make
 # use of this?
 set(CPACK_PACKAGE_DESCRIPTION_FILE "${CMAKE_SOURCE_DIR}/README.md") # TODO: Where is this used? Do we need a better

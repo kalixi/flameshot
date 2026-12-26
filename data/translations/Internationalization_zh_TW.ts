@@ -270,8 +270,8 @@
     </message>
     <message>
         <location filename="../../src/widgets/capture/capturewidget.cpp" line="777"/>
-        <source>Woodyshot has lost focus. Keyboard shortcuts won&apos;t work until you click somewhere.</source>
-        <translation>Woodyshot 已失去焦點。在您點選某處之前，鍵盤快速鍵無法使用。</translation>
+        <source>WoodyShot has lost focus. Keyboard shortcuts won&apos;t work until you click somewhere.</source>
+        <translation>WoodyShot 已失去焦點。在您點選某處之前，鍵盤快速鍵無法使用。</translation>
     </message>
     <message>
         <location filename="../../src/widgets/capture/capturewidget.cpp" line="783"/>
@@ -1005,8 +1005,8 @@ Please solve them manually in the configuration file.</source>
         <translation type="vanished">開機自動啟動</translation>
     </message>
     <message>
-        <source>Launch Woodyshot</source>
-        <translation type="vanished">啟動 Woodyshot</translation>
+        <source>Launch WoodyShot</source>
+        <translation type="vanished">啟動 WoodyShot</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="448"/>
@@ -1088,12 +1088,12 @@ Please solve them manually in the configuration file.</source>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="412"/>
-        <source>This allows you to take screenshots of Woodyshot itself for example</source>
-        <translation>例如，這允許您對 Woodyshot 本身進行截圖</translation>
+        <source>This allows you to take screenshots of WoodyShot itself for example</source>
+        <translation>例如，這允許您對 WoodyShot 本身進行截圖</translation>
     </message>
     <message>
-        <source>Launch Woodyshot daemon when computer is booted</source>
-        <translation type="vanished">電腦開機時啟動 Woodyshot 常駐程式</translation>
+        <source>Launch WoodyShot daemon when computer is booted</source>
+        <translation type="vanished">電腦開機時啟動 WoodyShot 常駐程式</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="451"/>
@@ -1135,8 +1135,8 @@ Please solve them manually in the configuration file.</source>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="437"/>
-        <source>Launch Woodyshot daemon (background process) when computer is booted</source>
-        <translation>電腦開機時啟動 Woodyshot 常駐程式（背景處理程序）</translation>
+        <source>Launch WoodyShot daemon (background process) when computer is booted</source>
+        <translation>電腦開機時啟動 WoodyShot 常駐程式（背景處理程序）</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="462"/>
@@ -1623,8 +1623,8 @@ Please solve them manually in the configuration file.</source>
     <message>
         <location filename="../../src/widgets/infowindow.ui" line="102"/>
         <location filename="../../build/src/flameshot_autogen/include/ui_infowindow.h" line="121"/>
-        <source>Woodyshot v</source>
-        <translation>Woodyshot v</translation>
+        <source>WoodyShot v</source>
+        <translation>WoodyShot v</translation>
     </message>
     <message>
         <location filename="../../src/widgets/infowindow.ui" line="115"/>
@@ -2206,8 +2206,8 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     </message>
     <message>
         <location filename="../../src/cli/commandlineparser.cpp" line="334"/>
-        <source>Per default runs Woodyshot in the background and adds a tray icon for configuration.</source>
-        <translation>預設情況下，Woodyshot 在背景中執行並新增一個工具列圖示以進行設定。</translation>
+        <source>Per default runs WoodyShot in the background and adds a tray icon for configuration.</source>
+        <translation>預設情況下，WoodyShot 在背景中執行並新增一個工具列圖示以進行設定。</translation>
     </message>
     <message>
         <location filename="../../src/widgets/trayicon.cpp" line="83"/>
@@ -2625,8 +2625,8 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     <message>
         <location filename="../../src/config/setshortcutwidget.cpp" line="50"/>
         <location filename="../../src/config/setshortcutwidget.cpp" line="55"/>
-        <source>Woodyshot must be restarted for changes to take effect.</source>
-        <translation>必須重新啟動 Woodyshot 以使變更生效。</translation>
+        <source>WoodyShot must be restarted for changes to take effect.</source>
+        <translation>必須重新啟動 WoodyShot 以使變更生效。</translation>
     </message>
 </context>
 <context>
@@ -2748,13 +2748,13 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="268"/>
-        <source>It seems, that Windows forces to open its screenshot tool when the &apos;Print Screen&apos; key is pressed. Would you like to disable this so that Woodyshot can use the &apos;Print Screen&apos; key?</source>
-        <translation>Windows 似乎會在按下「Print Screen」鍵時強制開啟其內建的截圖工具。您是否要停用此行為，以便 Woodyshot 可以使用「Print Screen」鍵？</translation>
+        <source>It seems, that Windows forces to open its screenshot tool when the &apos;Print Screen&apos; key is pressed. Would you like to disable this so that WoodyShot can use the &apos;Print Screen&apos; key?</source>
+        <translation>Windows 似乎會在按下「Print Screen」鍵時強制開啟其內建的截圖工具。您是否要停用此行為，以便 WoodyShot 可以使用「Print Screen」鍵？</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="273"/>
-        <source>Woodyshot must be restarted for changes to take effect.</source>
-        <translation>必須重新啟動 Woodyshot 以使變更生效。</translation>
+        <source>WoodyShot must be restarted for changes to take effect.</source>
+        <translation>必須重新啟動 WoodyShot 以使變更生效。</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="278"/>
@@ -2770,19 +2770,19 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="317"/>
-        <source>Register Woodyshot as MS-SCREENCLIP application (administrator privileges required)</source>
-        <translation>將 Woodyshot 註冊為 MS-SCREENCLIP 應用程式（需要系統管理員權限）</translation>
+        <source>Register WoodyShot as MS-SCREENCLIP application (administrator privileges required)</source>
+        <translation>將 WoodyShot 註冊為 MS-SCREENCLIP 應用程式（需要系統管理員權限）</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="321"/>
-        <source>After registering, you can select Woodyshot as the default screenshot application in Windows Settings.</source>
-        <translation>註冊後，您可以在 Windows 設定中將 Woodyshot 選為預設的截圖應用程式。</translation>
+        <source>After registering, you can select WoodyShot as the default screenshot application in Windows Settings.</source>
+        <translation>註冊後，您可以在 Windows 設定中將 WoodyShot 選為預設的截圖應用程式。</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="334"/>
         <location filename="../../src/config/shortcutswidget.cpp" line="344"/>
-        <source>You may start Woodyshot as administrator ONCE and try again!</source>
-        <translation>您可以以系統管理員身分啟動 Woodyshot 一次，然後再試一次！</translation>
+        <source>You may start WoodyShot as administrator ONCE and try again!</source>
+        <translation>您可以以系統管理員身分啟動 WoodyShot 一次，然後再試一次！</translation>
     </message>
     <message>
         <source>Delete current tool</source>
@@ -2972,8 +2972,8 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     </message>
     <message>
         <location filename="../../src/utils/systemnotification.cpp" line="51"/>
-        <source>Woodyshot Info</source>
-        <translation>Woodyshot 資訊</translation>
+        <source>WoodyShot Info</source>
+        <translation>WoodyShot 資訊</translation>
     </message>
 </context>
 <context>
@@ -3172,8 +3172,8 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     <name>UpdateNotificationWidget</name>
     <message>
         <location filename="../../src/widgets/updatenotificationwidget.cpp" line="71"/>
-        <source>New Woodyshot version %1 is available</source>
-        <translation>Woodyshot 有新版本 %1 可供使用</translation>
+        <source>New WoodyShot version %1 is available</source>
+        <translation>WoodyShot 有新版本 %1 可供使用</translation>
     </message>
     <message>
         <location filename="../../src/widgets/updatenotificationwidget.cpp" line="129"/>
@@ -3289,8 +3289,8 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     </message>
     <message>
         <location filename="../../src/config/visualseditor.cpp" line="142"/>
-        <source>Woodyshot must be restarted to apply these changes!</source>
-        <translation>必須重新啟動 Woodyshot 以套用這些變更！</translation>
+        <source>WoodyShot must be restarted to apply these changes!</source>
+        <translation>必須重新啟動 WoodyShot 以套用這些變更！</translation>
     </message>
 </context>
 <context>

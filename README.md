@@ -1,6 +1,6 @@
-# Woodyshot
+# WoodyShot
 
-Woodyshot is a size-focused fork of [Flameshot](https://github.com/flameshot-org/flameshot)
+WoodyShot is a size-focused fork of [Flameshot](https://github.com/flameshot-org/flameshot)
 for simple, fast screenshots.
 
 ## Features
@@ -10,7 +10,7 @@ for simple, fast screenshots.
 - In-app annotation tools for arrows, boxes, circles, pens, markers, pixelation,
   and blur.
 - Saving writes directly to `~/Pictures/Screenshots/` as
-  `Woodyshot_YYYYMMDD_hhmmss.png`; the save dialog is skipped.
+  `WoodyShot_YYYYMMDD_hhmmss.png`; the save dialog is skipped.
 - The tray menu shows the current global keys for **Take Screenshot**
   (`Ctrl+Shift+X`) and **Capture and Pin** (`Ctrl+Shift+P`). On Linux Wayland,
   confirm the GNOME “Add Keyboard Shortcuts” dialog on first run.
@@ -24,7 +24,7 @@ for simple, fast screenshots.
 Copy the AppImage to a directory on your `PATH` and make it executable:
 
 ```shell
-install -Dm755 dist/Woodyshot-15.0.0-lite-x86_64.AppImage ~/.local/bin/woodyshot
+install -Dm755 dist/WoodyShot-15.0.0-lite-x86_64.AppImage ~/.local/bin/woodyshot
 ```
 
 If an older Flameshot binary is already installed as `~/.local/bin/woodyshot`,
@@ -35,7 +35,7 @@ replace it. An old binary still writes to the old
 
 Running `woodyshot` without arguments starts the background instance and shows
 the tray icon when a tray area is available. Right-click the tray icon to take
-a screenshot, open the save folder, or quit Woodyshot.
+a screenshot, open the save folder, or quit WoodyShot.
 
 Capture with the GUI:
 
@@ -111,7 +111,7 @@ Useful settings:
 ```ini
 [General]
 savePath=/home/user/Pictures/Screenshots
-filenamePattern=Woodyshot_%Y%m%d_%H%M%S
+filenamePattern=WoodyShot_%Y%m%d_%H%M%S
 saveAsFileExtension=.png
 uiLanguage=auto
 ```
@@ -169,6 +169,6 @@ cmake --build build-win
 
 ## License
 
-Woodyshot is distributed under the GNU General Public License v3.0 or later.
+WoodyShot is distributed under the GNU General Public License v3.0 or later.
 It is based on Flameshot, whose logo and documentation remain under their
 original licenses and attribution.

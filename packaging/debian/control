@@ -42,7 +42,7 @@ Suggests:
  openssl,
  qt6-image-formats-plugins,
 Description: Simple screenshot software
- Woodyshot is a simple screenshot software.
+ WoodyShot is a simple screenshot software.
  Notable features include customizable appearance, in-app screenshot editing,
  D-Bus interface, experimental GNOME/KDE Wayland support, integration with
  Imgur and support for both GUI and CLI interface.

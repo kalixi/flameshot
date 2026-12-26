@@ -202,7 +202,7 @@ endif()
 if (APPLE)
     set_target_properties(woodyshot PROPERTIES
         MACOSX_BUNDLE TRUE
-        MACOSX_BUNDLE_BUNDLE_NAME "Woodyshot"
+        MACOSX_BUNDLE_BUNDLE_NAME "WoodyShot"
         MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
         MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION}
         MACOSX_BUNDLE_IDENTIFIER "org.woodyshot.Woodyshot"
@@ -254,7 +254,7 @@ if($ENV{FLAMESHOT_PREDEFINED_COLOR_PALETTE_LARGE})
 else()
     set(FLAMESHOT_PREDEFINED_COLOR_PALETTE_LARGE false)
 endif()
-message("Woodyshot predefined color palette large: " ${FLAMESHOT_PREDEFINED_COLOR_PALETTE_LARGE})
+message("WoodyShot predefined color palette large: " ${FLAMESHOT_PREDEFINED_COLOR_PALETTE_LARGE})
 target_compile_definitions(woodyshot PRIVATE PREDEFINED_COLOR_PALETTE_LARGE=${FLAMESHOT_PREDEFINED_COLOR_PALETTE_LARGE})
 
 
