@@ -167,8 +167,10 @@ void GlobalShortcutsPortal::onSessionResponse(const QDBusMessage& message)
     }
 
     m_sessionHandle = sessionHandle;
-    m_bus.connect(kPortalService,
-                  m_sessionHandle,
+    // The portal emits Activated on the desktop object path with our unique
+    // connection as the destination, not on the session object path.
+    m_bus.connect(QString(),
+                  kPortalPath,
                   kGlobalShortcutsInterface,
                   QStringLiteral("Activated"),
                   this,
@@ -244,8 +246,10 @@ void GlobalShortcutsPortal::onActivated(const QDBusMessage& message)
 
     const QString id = message.arguments().at(1).toString();
     if (id == QLatin1String(kScreenshotId)) {
+        qInfo() << "Global shortcut activated: take screenshot";
         Flameshot::instance()->gui();
     } else if (id == QLatin1String(kPinId)) {
+        qInfo() << "Global shortcut activated: take screenshot and pin";
         Flameshot::instance()->captureAndPin();
     }
 }
