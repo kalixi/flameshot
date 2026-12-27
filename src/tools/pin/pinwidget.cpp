@@ -2,10 +2,12 @@
 // SPDX-FileCopyrightText: 2017-2019 Alejandro Sirgo Rica & Contributors
 
 #include "pinwidget.h"
+#include "core/capturerequest.h"
 #include "core/qguiappcurrentscreen.h"
 #include "utils/confighandler.h"
 #include "utils/globalvalues.h"
 #include "utils/screenshotsaver.h"
+#include "widgets/capture/capturewidget.h"
 
 #include <QGraphicsDropShadowEffect>
 #include <QGraphicsOpacityEffect>
@@ -14,6 +16,8 @@
 #include <QPinchGesture>
 #include <QScreen>
 #include <QShortcut>
+#include <QTimer>
+#include <QToolButton>
 #include <QVBoxLayout>
 #include <QWheelEvent>
 #include <QWindow>
@@ -32,6 +36,7 @@ PinWidget::PinWidget(const QPixmap& pixmap,
   , m_pixmap(pixmap)
   , m_layout(new QVBoxLayout(this))
   , m_label(new QLabel())
+  , m_editButton(new QToolButton(this))
   , m_shadowEffect(new QGraphicsDropShadowEffect(this))
 {
     setWindowIcon(QIcon(GlobalValues::iconPath()));
@@ -56,6 +61,20 @@ PinWidget::PinWidget(const QPixmap& pixmap,
 
     m_label->setPixmap(m_pixmap);
     m_layout->addWidget(m_label);
+
+    m_editButton->setText(QStringLiteral("✎"));
+    m_editButton->setToolTip(tr("Edit"));
+    m_editButton->setCursor(Qt::PointingHandCursor);
+    m_editButton->setAutoRaise(true);
+    m_editButton->setStyleSheet(
+      "QToolButton { background: rgba(0, 0, 0, 150); color: white; "
+      "border: none; border-radius: 4px; padding: 2px 6px; }"
+      "QToolButton:hover { background: rgba(0, 0, 0, 220); }");
+    m_editButton->hide();
+    connect(m_editButton,
+            &QToolButton::clicked,
+            this,
+            &PinWidget::editPinnedImage);
 
     new QShortcut(
       QKeySequence(closePinnedCaptureShortcut), this, SLOT(close()));
@@ -93,6 +112,55 @@ PinWidget::PinWidget(const QPixmap& pixmap,
             &QWidget::customContextMenuRequested,
             this,
             &PinWidget::showContextMenu);
+}
+
+void PinWidget::updateEditButtonPosition()
+{
+    if (!m_editButton || !m_label) {
+        return;
+    }
+    m_editButton->adjustSize();
+    const QRect labelRect = m_label->geometry();
+    m_editButton->move(labelRect.right() - m_editButton->width() - 4,
+                       labelRect.top() + 4);
+    m_editButton->raise();
+}
+
+void PinWidget::resizeEvent(QResizeEvent* event)
+{
+    QWidget::resizeEvent(event);
+    updateEditButtonPosition();
+}
+
+void PinWidget::editPinnedImage()
+{
+    if (m_pixmap.isNull()) {
+        return;
+    }
+    m_editButton->hide();
+    const QRect labelGeometry(m_label->mapToGlobal(QPoint(0, 0)),
+                              m_label->size());
+    CaptureRequest request(CaptureRequest::GRAPHICAL_MODE);
+    request.addTask(CaptureRequest::EDIT_IMAGE);
+    auto* editor = new CaptureWidget(m_pixmap, labelGeometry, request);
+    connect(editor,
+            &CaptureWidget::imageEdited,
+            this,
+            [this](const QPixmap& edited) {
+                m_pixmap = edited;
+                m_scaleFactor = 1;
+                m_currentStepScaleFactor = 1;
+                m_sizeChanged = true;
+                update();
+            });
+    connect(editor, &QObject::destroyed, this, [this]() {
+        m_editButton->hide();
+        show();
+        raise();
+    });
+    hide();
+    editor->show();
+    editor->activateWindow();
 }
 
 void PinWidget::closePin()
@@ -136,11 +204,20 @@ bool PinWidget::scrollEvent(QWheelEvent* event)
 void PinWidget::enterEvent(QEnterEvent*)
 {
     m_shadowEffect->setColor(m_hoverColor);
+    if (m_editButton) {
+        m_editButton->show();
+        updateEditButtonPosition();
+    }
 }
 
 void PinWidget::leaveEvent(QEvent*)
 {
     m_shadowEffect->setColor(m_baseColor);
+    QTimer::singleShot(0, this, [this]() {
+        if (m_editButton && !underMouse() && !m_editButton->underMouse()) {
+            m_editButton->hide();
+        }
+    });
 }
 
 void PinWidget::mousePressEvent(QMouseEvent* e)
@@ -253,6 +330,7 @@ void PinWidget::paintEvent(QPaintEvent* event)
 
         m_label->setPixmap(pix);
         adjustSize();
+        updateEditButtonPosition();
         m_sizeChanged = false;
     }
 }

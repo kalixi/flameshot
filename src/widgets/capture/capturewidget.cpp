@@ -53,7 +53,9 @@ auto const MOUSE_WHEEL_TRESHOLD = 60;
 
 CaptureWidget::CaptureWidget(const CaptureRequest& req,
                              bool fullScreen,
-                             QWidget* parent)
+                             QWidget* parent,
+                             const QPixmap& image,
+                             const QRect& imageGeometry)
   : QWidget(parent)
   , m_toolSizeByKeyboard(0)
   , m_mouseIsClicked(false)
@@ -105,8 +107,38 @@ CaptureWidget::CaptureWidget(const CaptureRequest& req,
     setMouseTracking(true);
     initContext(fullScreen, req);
 
+    if (!image.isNull()) {
+        m_context.screenshot = image;
+        m_context.origScreenshot = image;
+        m_context.fullscreen = false;
+
+        QRect target = imageGeometry;
+        if (target.isNull()) {
+            const qreal dpr = image.devicePixelRatio();
+            target = QRect(QPoint(0, 0),
+                           QSize(qRound(image.width() / dpr),
+                                 qRound(image.height() / dpr)));
+        }
+        if (target.width() > 0 && target.height() > 0) {
+            const qreal scale =
+              qMin(qreal(image.width()) / target.width(),
+                   qreal(image.height()) / target.height());
+            if (scale > 0) {
+                m_context.screenshot.setDevicePixelRatio(scale);
+                m_context.origScreenshot.setDevicePixelRatio(scale);
+            }
+        }
+        setWindowFlags(Qt::WindowStaysOnTopHint | Qt::FramelessWindowHint |
+                       Qt::Tool);
+        move(target.topLeft());
+        resize(target.size());
+        m_context.widgetOffset = mapToGlobal(QPoint(0, 0));
+        m_context.request.setInitialSelection(
+          QRect(QPoint(0, 0), image.size()));
+    }
+
     ScreenGrabber grabber;
-    if (fullScreen) {
+    if (fullScreen && image.isNull()) {
         bool ok = true;
         m_context.screenshot = grabber.grabFullDesktop(ok);
         if (!ok) {
@@ -204,6 +236,12 @@ CaptureWidget::CaptureWidget(const CaptureRequest& req,
     // Init notification widget
     m_notifierBox = new NotifierBox(this);
     initPanel();
+    if (m_context.request.tasks() & CaptureRequest::PIN_ON_SELECT) {
+        if (m_panelToggleButton) {
+            m_panelToggleButton->hide();
+        }
+        m_buttonHandler->hide();
+    }
 
     // TODO: Make it more clear why this has moved. In Qt6 some timing related
     // to constructors / connect signals has changed so if initPanel is called
@@ -266,6 +304,14 @@ CaptureWidget::CaptureWidget(const CaptureRequest& req,
     updateCursor();
 }
 
+CaptureWidget::CaptureWidget(const QPixmap& image,
+                             const QRect& geometry,
+                             const CaptureRequest& req,
+                             QWidget* parent)
+  : CaptureWidget(req, false, parent, image, geometry)
+{
+}
+
 CaptureWidget::~CaptureWidget()
 {
 #if defined(Q_OS_MACOS)
@@ -279,6 +325,12 @@ CaptureWidget::~CaptureWidget()
         }
     }
 #endif
+    if (m_context.request.tasks() & CaptureRequest::EDIT_IMAGE) {
+        if (m_captureDone) {
+            emit imageEdited(pixmap());
+        }
+        return;
+    }
     if (m_captureDone) {
         auto lastRegion = m_selection->geometry();
         const qreal scale = m_context.screenshot.devicePixelRatio();
@@ -928,7 +980,8 @@ void CaptureWidget::mouseDoubleClickEvent(QMouseEvent* event)
 void CaptureWidget::mouseMoveEvent(QMouseEvent* e)
 {
     if (m_magnifier) {
-        if (!m_activeButton) {
+        if (!m_activeButton &&
+            !(m_context.request.tasks() & CaptureRequest::PIN_ON_SELECT)) {
             m_magnifier->show();
             m_magnifier->update();
         } else {
@@ -1195,6 +1248,7 @@ void CaptureWidget::initPanel()
     if (ConfigHandler().showSidePanelButton()) {
         auto* panelToggleButton =
           new OrientablePushButton(tr("Tool Settings"), this);
+        m_panelToggleButton = panelToggleButton;
         makeChild(panelToggleButton);
         panelToggleButton->setColor(m_uiColor);
         panelToggleButton->setOrientation(
@@ -1326,6 +1380,10 @@ void CaptureWidget::initSelection()
     connect(m_selection, &SelectionWidget::geometrySettled, this, [this]() {
         if (m_selection->isVisibleTo(this)) {
             auto& req = m_context.request;
+            if (req.tasks() & CaptureRequest::PIN_ON_SELECT) {
+                m_buttonHandler->hide();
+                return;
+            }
             if (req.tasks() & CaptureRequest::ACCEPT_ON_SELECT) {
                 req.removeTask(CaptureRequest::ACCEPT_ON_SELECT);
                 m_captureDone = true;
@@ -1337,6 +1395,17 @@ void CaptureWidget::initSelection()
             m_buttonHandler->hide();
         }
     });
+    connect(m_selection,
+            &SelectionWidget::selectionFinished,
+            this,
+            [this]() {
+                auto& req = m_context.request;
+                if (req.tasks() & CaptureRequest::PIN_ON_SELECT) {
+                    req.removeTask(CaptureRequest::PIN_ON_SELECT);
+                    m_captureDone = true;
+                    close();
+                }
+            });
     connect(m_selection, &SelectionWidget::visibilityChanged, this, [this]() {
         if (!m_selection->isVisible() && !m_helpMessage.isEmpty()) {
             OverlayMessage::push(m_helpMessage);
@@ -1348,6 +1417,13 @@ void CaptureWidget::initSelection()
         initialSelection.setBottom(initialSelection.bottom() / scale);
         initialSelection.setLeft(initialSelection.left() / scale);
         initialSelection.setRight(initialSelection.right() / scale);
+    } else if (QScreen* target =
+                 QGuiApplication::screenAt(QCursor::pos());
+               target != nullptr) {
+        initialSelection = target->geometry();
+        initialSelection.moveTopLeft(initialSelection.topLeft() -
+                                     m_context.widgetOffset);
+        initialSelection = initialSelection.intersected(rect());
     } else if (QScreen* primary = QGuiApplication::primaryScreen()) {
         initialSelection = primary->geometry();
         initialSelection.moveTopLeft(initialSelection.topLeft() -
@@ -1598,7 +1674,9 @@ void CaptureWidget::selectAll()
     m_selection->show();
     m_selection->setGeometry(rect());
     emit m_selection->geometrySettled();
-    m_buttonHandler->show();
+    if (!(m_context.request.tasks() & CaptureRequest::PIN_ON_SELECT)) {
+        m_buttonHandler->show();
+    }
     updateSelectionState();
 }
 

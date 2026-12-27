@@ -57,6 +57,7 @@ signals:
     void animationEnded();
     void geometryChanged();
     void geometrySettled();
+    void selectionFinished();
     void visibilityChanged();
 
 public slots:

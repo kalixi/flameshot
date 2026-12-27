@@ -1833,6 +1833,11 @@ Click to select</source>
         <source>Close</source>
         <translation>關閉</translation>
     </message>
+    <message>
+        <location filename="../../src/tools/pin/pinwidget.cpp" line="83"/>
+        <source>Edit</source>
+        <translation>編輯</translation>
+    </message>
 </context>
 <context>
     <name>PixelateTool</name>

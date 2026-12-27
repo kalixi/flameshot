@@ -50,6 +50,12 @@ class CaptureWidget : public QWidget
 public:
     explicit CaptureWidget(const CaptureRequest& req,
                            bool fullScreen = true,
+                           QWidget* parent = nullptr,
+                           const QPixmap& image = QPixmap(),
+                           const QRect& imageGeometry = QRect());
+    explicit CaptureWidget(const QPixmap& image,
+                           const QRect& geometry,
+                           const CaptureRequest& req,
                            QWidget* parent = nullptr);
     ~CaptureWidget();
 
@@ -67,6 +73,7 @@ public slots:
 signals:
     void colorChanged(const QColor& c);
     void toolSizeChanged(int size);
+    void imageEdited(const QPixmap& pixmap);
 
 private slots:
     void undo();
@@ -196,6 +203,7 @@ private:
     QPointer<QMessageBox> m_quitPrompt;
 
     ButtonHandler* m_buttonHandler;
+    QPointer<QWidget> m_panelToggleButton;
     UtilityPanel* m_panel;
     SidePanelWidget* m_sidePanel;
     ColorPicker* m_colorPicker;

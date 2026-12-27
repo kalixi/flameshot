@@ -577,6 +577,7 @@ int main(int argc, char* argv[])
         }
         if (pin) {
             req.addTask(CaptureRequest::PIN);
+            req.addTask(CaptureRequest::PIN_ON_SELECT);
         }
         if (acceptOnSelect) {
             req.addTask(CaptureRequest::ACCEPT_ON_SELECT);

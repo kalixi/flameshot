@@ -192,6 +192,9 @@ void SelectionWidget::parentMouseReleaseEvent(QMouseEvent* e)
     m_activeSide = NO_SIDE;
     updateCursor();
     emit geometrySettled();
+    if (isVisible()) {
+        emit selectionFinished();
+    }
 }
 
 void SelectionWidget::parentMouseMoveEvent(QMouseEvent* e)

@@ -5,7 +5,8 @@ for simple, fast screenshots.
 
 ## Features
 
-- Whole-desktop capture overlay with the primary screen selected by default.
+- Whole-desktop capture overlay with the screen under the mouse selected by
+  default.
 - The selection can be dragged to another monitor.
 - In-app annotation tools for arrows, boxes, circles, pens, markers, pixelation,
   and blur.
@@ -13,8 +14,10 @@ for simple, fast screenshots.
   `WoodyShot_YYYYMMDD_hhmmss.png`; the save dialog is skipped.
 - The tray menu shows the current global keys for **Take Screenshot**
   (`Ctrl+Shift+X`) and **Capture and Pin** (`Ctrl+Shift+P`). Capture and Pin
-  opens the selection overlay first and pins the selected area. On Linux
-  Wayland, confirm the GNOME “Add Keyboard Shortcuts” dialog on first run.
+  opens the selection overlay first and pins the selected area as soon as the
+  selection is released. Hover a pinned image and click the pencil button to
+  edit it. On Linux Wayland, confirm the GNOME “Add Keyboard Shortcuts” dialog
+  on first run.
 - The interface language follows the system locale. English, Simplified
   Chinese, and Traditional Chinese are bundled.
 - This lite build has no configuration window. Edit `woodyshot.ini` directly

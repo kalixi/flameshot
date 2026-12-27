@@ -6,6 +6,7 @@
 #include <QWidget>
 
 class QLabel;
+class QToolButton;
 class QVBoxLayout;
 class QGestureEvent;
 class QPinchGesture;
@@ -25,6 +26,7 @@ protected:
     void keyPressEvent(QKeyEvent*) override;
     void enterEvent(QEnterEvent*) override;
     void leaveEvent(QEvent*) override;
+    void resizeEvent(QResizeEvent*) override;
 
     bool event(QEvent* event) override;
     void paintEvent(QPaintEvent* event) override;
@@ -40,10 +42,13 @@ private:
 
     void increaseOpacity();
     void decreaseOpacity();
+    void editPinnedImage();
+    void updateEditButtonPosition();
 
     QPixmap m_pixmap;
     QVBoxLayout* m_layout;
     QLabel* m_label;
+    QToolButton* m_editButton;
     QGraphicsDropShadowEffect* m_shadowEffect;
     QColor m_baseColor, m_hoverColor;
 

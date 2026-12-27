@@ -277,6 +277,7 @@ void Flameshot::captureAndPin()
 {
     CaptureRequest req(CaptureRequest::GRAPHICAL_MODE);
     req.addTask(CaptureRequest::PIN);
+    req.addTask(CaptureRequest::PIN_ON_SELECT);
     gui(req);
 }
 
