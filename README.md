@@ -14,8 +14,9 @@ for simple, fast screenshots.
   `WoodyShot_YYYYMMDD_hhmmss.png`; the save dialog is skipped.
 - The tray menu shows the current global keys for **Take Screenshot**
   (`Ctrl+Shift+X`) and **Capture and Pin** (`Ctrl+Shift+P`). Capture and Pin
-  opens the selection overlay first and pins the selected area as soon as the
-  selection is released. Hover a pinned image and click the pencil button to
+  opens the selection overlay without a default selection, then pins the
+  region as soon as the drag is released; a stray click or mouse release does
+  not pin the full screen. Hover a pinned image and click the pencil button to
   edit it. The pinned-image editor shows a compact toolbar below the image
   (pen, arrow, rectangle, circle, undo, redo, cancel, accept). On Linux
   Wayland, confirm the GNOME “Add Keyboard Shortcuts” dialog on first run.

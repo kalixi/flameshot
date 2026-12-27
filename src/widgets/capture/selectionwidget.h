@@ -93,6 +93,7 @@ private:
     SideType m_activeSide;
     QCursor m_idleCentralCursor;
     bool m_ignoreMouse;
+    bool m_leftButtonPressed;
     bool m_mouseStartMove;
     float m_aspectRatio;
 

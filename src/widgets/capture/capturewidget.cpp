@@ -1473,18 +1473,22 @@ void CaptureWidget::initSelection()
         initialSelection.setBottom(initialSelection.bottom() / scale);
         initialSelection.setLeft(initialSelection.left() / scale);
         initialSelection.setRight(initialSelection.right() / scale);
-    } else if (QScreen* target =
-                 QGuiApplication::screenAt(QCursor::pos());
-               target != nullptr) {
-        initialSelection = target->geometry();
-        initialSelection.moveTopLeft(initialSelection.topLeft() -
-                                     m_context.widgetOffset);
-        initialSelection = initialSelection.intersected(rect());
-    } else if (QScreen* primary = QGuiApplication::primaryScreen()) {
-        initialSelection = primary->geometry();
-        initialSelection.moveTopLeft(initialSelection.topLeft() -
-                                     m_context.widgetOffset);
-        initialSelection = initialSelection.intersected(rect());
+    } else if (!(m_context.request.tasks() & CaptureRequest::PIN_ON_SELECT)) {
+        // Capture-and-pin must start without a selection so a click or a
+        // stray mouse release cannot pin the whole screen. The user draws the
+        // region they want and releasing the drag pins it.
+        if (QScreen* target = QGuiApplication::screenAt(QCursor::pos());
+            target != nullptr) {
+            initialSelection = target->geometry();
+            initialSelection.moveTopLeft(initialSelection.topLeft() -
+                                         m_context.widgetOffset);
+            initialSelection = initialSelection.intersected(rect());
+        } else if (QScreen* primary = QGuiApplication::primaryScreen()) {
+            initialSelection = primary->geometry();
+            initialSelection.moveTopLeft(initialSelection.topLeft() -
+                                         m_context.widgetOffset);
+            initialSelection = initialSelection.intersected(rect());
+        }
     }
     m_selection->setGeometry(initialSelection);
     m_selection->setVisible(!initialSelection.isNull());

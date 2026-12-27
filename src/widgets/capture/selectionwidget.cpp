@@ -20,6 +20,7 @@ SelectionWidget::SelectionWidget(QColor c, QWidget* parent)
   , m_color(std::move(c))
   , m_activeSide(NO_SIDE)
   , m_ignoreMouse(false)
+  , m_leftButtonPressed(false)
   , m_aspectRatio(1)
 {
     // prevents this widget from consuming CaptureToolButton mouse events
@@ -175,6 +176,7 @@ void SelectionWidget::parentMousePressEvent(QMouseEvent* e)
         return;
     }
 
+    m_leftButtonPressed = true;
     m_dragStartPos = e->pos();
     m_activeSide = getMouseSide(e->pos());
     if ((float)geometry().height() > 0) {
@@ -184,6 +186,15 @@ void SelectionWidget::parentMousePressEvent(QMouseEvent* e)
 
 void SelectionWidget::parentMouseReleaseEvent(QMouseEvent* e)
 {
+    // Ignore releases that do not belong to a left-button press that started
+    // inside this overlay. This prevents a stray release (for example from a
+    // mouse button held while the shortcut opened the overlay) from accepting
+    // the default selection immediately.
+    if (e->button() != Qt::LeftButton || !m_leftButtonPressed) {
+        return;
+    }
+    m_leftButtonPressed = false;
+
     // released outside of the selection area
     if (!getMouseSide(e->pos())) {
         hide();
