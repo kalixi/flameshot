@@ -20,6 +20,7 @@ SelectionWidget::SelectionWidget(QColor c, QWidget* parent)
   , m_color(std::move(c))
   , m_activeSide(NO_SIDE)
   , m_ignoreMouse(false)
+  , m_locked(false)
   , m_leftButtonPressed(false)
   , m_aspectRatio(1)
 {
@@ -58,6 +59,9 @@ SelectionWidget::SideType SelectionWidget::getMouseSide(
         return NO_SIDE;
     }
     QPoint localPos = mapFromParent(mousePos);
+    if (m_locked) {
+        return rect().contains(localPos) ? CENTER : NO_SIDE;
+    }
     if (m_TLArea.contains(localPos)) {
         return TOPLEFT_SIDE;
     } else if (m_TRArea.contains(localPos)) {
@@ -113,6 +117,14 @@ void SelectionWidget::setIgnoreMouse(bool ignore)
     updateCursor();
 }
 
+void SelectionWidget::setLocked(bool locked)
+{
+    m_locked = locked;
+    m_activeSide = NO_SIDE;
+    updateCursor();
+    update();
+}
+
 /**
  * Set the cursor that will be active when the mouse is inside the selection and
  * the mouse is not clicked.
@@ -157,7 +169,7 @@ QRect SelectionWidget::rect() const
 
 bool SelectionWidget::eventFilter(QObject* obj, QEvent* event)
 {
-    if (m_ignoreMouse && dynamic_cast<QMouseEvent*>(event)) {
+    if ((m_ignoreMouse || m_locked) && dynamic_cast<QMouseEvent*>(event)) {
         m_activeSide = NO_SIDE;
         unsetCursor();
     } else if (event->type() == QEvent::MouseButtonRelease) {
@@ -172,6 +184,9 @@ bool SelectionWidget::eventFilter(QObject* obj, QEvent* event)
 
 void SelectionWidget::parentMousePressEvent(QMouseEvent* e)
 {
+    if (m_locked) {
+        return;
+    }
     if (e->button() != Qt::LeftButton) {
         return;
     }
@@ -186,6 +201,9 @@ void SelectionWidget::parentMousePressEvent(QMouseEvent* e)
 
 void SelectionWidget::parentMouseReleaseEvent(QMouseEvent* e)
 {
+    if (m_locked) {
+        return;
+    }
     // Ignore releases that do not belong to a left-button press that started
     // inside this overlay. This prevents a stray release (for example from a
     // mouse button held while the shortcut opened the overlay) from accepting
@@ -210,6 +228,9 @@ void SelectionWidget::parentMouseReleaseEvent(QMouseEvent* e)
 
 void SelectionWidget::parentMouseMoveEvent(QMouseEvent* e)
 {
+    if (m_locked) {
+        return;
+    }
     updateCursor();
 
     if (e->buttons() != Qt::LeftButton) {
@@ -403,6 +424,9 @@ void SelectionWidget::paintEvent(QPaintEvent*)
     }
     p.setPen(QPen(m_color.lighter(150), 2));
     p.drawRect(rect().adjusted(0, 0, -1, -1));
+    if (m_locked) {
+        return;
+    }
     p.setRenderHint(QPainter::Antialiasing);
     p.setBrush(m_color);
     for (auto rectangle : handlerAreas()) {
@@ -526,6 +550,10 @@ void SelectionWidget::updateAreas()
 
 void SelectionWidget::updateCursor()
 {
+    if (m_locked) {
+        setCursor(m_idleCentralCursor);
+        return;
+    }
     SideType mouseSide = m_activeSide;
     if (!m_activeSide) {
         mouseSide = getMouseSide(parentWidget()->mapFromGlobal(QCursor::pos()));
@@ -569,6 +597,9 @@ void SelectionWidget::updateCursor()
 
 void SelectionWidget::setGeometryByKeyboard(const QRect& r)
 {
+    if (m_locked) {
+        return;
+    }
     static QTimer timer;
     QRect rectangle = r.intersected(parentWidget()->rect());
     if (rectangle.width() <= 0) {

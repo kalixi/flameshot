@@ -6,7 +6,7 @@
 #include <QWidget>
 
 class QLabel;
-class QToolButton;
+class CaptureToolButton;
 class QVBoxLayout;
 class QGestureEvent;
 class QPinchGesture;
@@ -48,7 +48,7 @@ private:
     QPixmap m_pixmap;
     QVBoxLayout* m_layout;
     QLabel* m_label;
-    QToolButton* m_editButton;
+    CaptureToolButton* m_editButton;
     QGraphicsDropShadowEffect* m_shadowEffect;
     QColor m_baseColor, m_hoverColor;
 

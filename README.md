@@ -17,8 +17,10 @@ for simple, fast screenshots.
   opens the selection overlay without a default selection, then pins the
   region as soon as the drag is released; a stray click or mouse release does
   not pin the full screen. Hover a pinned image and click the pencil button to
-  edit it. The pinned-image editor shows a compact toolbar below the image
-  (pen, arrow, rectangle, circle, undo, redo, cancel, accept). On Linux
+  edit it. The pinned-image editor uses the same round buttons as the normal
+  capture editor (pen, arrow, rectangle, circle, undo, redo, cancel, accept);
+  the pinned image's bounds are fixed and cannot be moved or resized while
+  editing. On Linux
   Wayland, confirm the GNOME “Add Keyboard Shortcuts” dialog on first run.
 - The interface language follows the system locale. English, Simplified
   Chinese, and Traditional Chinese are bundled.

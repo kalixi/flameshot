@@ -8,6 +8,7 @@
 #include "utils/globalvalues.h"
 #include "utils/screenshotsaver.h"
 #include "widgets/capture/capturewidget.h"
+#include "widgets/capture/capturetoolbutton.h"
 
 #include <QGraphicsDropShadowEffect>
 #include <QGraphicsOpacityEffect>
@@ -17,7 +18,6 @@
 #include <QScreen>
 #include <QShortcut>
 #include <QTimer>
-#include <QToolButton>
 #include <QVBoxLayout>
 #include <QWheelEvent>
 #include <QWindow>
@@ -37,7 +37,7 @@ PinWidget::PinWidget(const QPixmap& pixmap,
   , m_pixmap(pixmap)
   , m_layout(new QVBoxLayout(this))
   , m_label(new QLabel())
-  , m_editButton(new QToolButton(this))
+  , m_editButton(new CaptureToolButton(CaptureTool::TYPE_PENCIL, this))
   , m_shadowEffect(new QGraphicsDropShadowEffect(this))
 {
     setWindowIcon(QIcon(GlobalValues::iconPath()));
@@ -64,19 +64,16 @@ PinWidget::PinWidget(const QPixmap& pixmap,
     m_label->setPixmap(m_pixmap);
     m_layout->addWidget(m_label);
 
-    m_editButton->setText(QStringLiteral("✎"));
     m_editButton->setToolTip(tr("Edit"));
     m_editButton->setCursor(Qt::PointingHandCursor);
-    m_editButton->setAutoRaise(true);
-    m_editButton->setStyleSheet(
-      "QToolButton { background: rgba(0, 0, 0, 150); color: white; "
-      "border: none; border-radius: 4px; padding: 2px 6px; }"
-      "QToolButton:hover { background: rgba(0, 0, 0, 220); }");
+    m_editButton->setColor(m_baseColor);
+    m_editButton->resize(GlobalValues::buttonBaseSize(),
+                         GlobalValues::buttonBaseSize());
     m_editButton->hide();
     connect(m_editButton,
-            &QToolButton::clicked,
+            &CaptureToolButton::pressedButtonLeftClick,
             this,
-            &PinWidget::editPinnedImage);
+            [this](CaptureToolButton*) { editPinnedImage(); });
 
     new QShortcut(
       QKeySequence(closePinnedCaptureShortcut), this, SLOT(close()));
@@ -124,7 +121,6 @@ void PinWidget::updateEditButtonPosition()
     if (!m_editButton || !m_label) {
         return;
     }
-    m_editButton->adjustSize();
     const QRect labelRect = m_label->geometry();
     m_editButton->move(labelRect.right() - m_editButton->width() - 4,
                        labelRect.top() - m_editButton->height() - 2);

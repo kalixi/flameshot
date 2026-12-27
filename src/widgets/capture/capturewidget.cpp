@@ -32,7 +32,6 @@
 #include <QCheckBox>
 #include <QDateTime>
 #include <QFontMetrics>
-#include <QHBoxLayout>
 #include <QMessageBox>
 #include <QPaintEvent>
 #include <QPainter>
@@ -75,8 +74,6 @@ CaptureWidget::CaptureWidget(const CaptureRequest& req,
   , m_activeToolIsMoved(false)
   , m_toolWidget(nullptr)
   , m_panel(nullptr)
-  , m_editToolbar(nullptr)
-  , m_editToolbarLayout(nullptr)
   , m_sidePanel(nullptr)
   , m_colorPicker(nullptr)
   , m_selection(nullptr)
@@ -135,11 +132,7 @@ CaptureWidget::CaptureWidget(const CaptureRequest& req,
         setWindowFlags(Qt::WindowStaysOnTopHint | Qt::FramelessWindowHint |
                        Qt::Tool);
         move(target.topLeft());
-        const int editToolbarHeight =
-          (m_context.request.tasks() & CaptureRequest::EDIT_IMAGE)
-            ? GlobalValues::buttonBaseSize() + 16
-            : 0;
-        resize(target.width(), target.height() + editToolbarHeight);
+        resize(target.width(), target.height());
         m_context.widgetOffset = mapToGlobal(QPoint(0, 0));
         m_context.request.setInitialSelection(
           QRect(QPoint(0, 0), image.size()));
@@ -379,12 +372,6 @@ void CaptureWidget::initButtons()
             CaptureTool::TYPE_EXIT,      CaptureTool::TYPE_ACCEPT,
         };
         visibleButtonTypes = allButtonTypes;
-        m_editToolbar = new QWidget(this);
-        m_editToolbar->setObjectName(QStringLiteral("editToolbar"));
-        m_editToolbarLayout = new QHBoxLayout(m_editToolbar);
-        m_editToolbarLayout->setContentsMargins(8, 4, 8, 4);
-        m_editToolbarLayout->setSpacing(4);
-        m_editToolbarLayout->addStretch();
     } else if ((m_context.request.tasks() == CaptureRequest::NO_TASK) ||
         (m_context.request.tasks() == CaptureRequest::PRINT_GEOMETRY)) {
         allButtonTypes.removeOne(CaptureTool::TYPE_ACCEPT);
@@ -454,32 +441,10 @@ void CaptureWidget::initButtons()
                         &CaptureWidget::handleButtonRightClick);
             }
 
-            if (editMode) {
-                m_editToolbarLayout->addWidget(b);
-                b->show();
-            } else {
-                vectorButtons << b;
-            }
+            vectorButtons << b;
         }
     }
-    if (editMode) {
-        m_editToolbarLayout->addStretch();
-        m_editToolbar->show();
-        m_buttonHandler->setButtons({});
-        updateEditToolbarGeometry();
-    } else {
-        m_buttonHandler->setButtons(vectorButtons);
-    }
-}
-
-void CaptureWidget::updateEditToolbarGeometry()
-{
-    if (!m_editToolbar) {
-        return;
-    }
-    const int toolbarHeight = GlobalValues::buttonBaseSize() + 16;
-    m_editToolbar->setGeometry(
-      0, height() - toolbarHeight, width(), toolbarHeight);
+    m_buttonHandler->setButtons(vectorButtons);
 }
 
 void CaptureWidget::handleButtonRightClick(CaptureToolButton* b)
@@ -1256,7 +1221,6 @@ void CaptureWidget::resizeEvent(QResizeEvent* e)
 {
     QWidget::resizeEvent(e);
     m_context.widgetOffset = mapToGlobal(QPoint(0, 0));
-    updateEditToolbarGeometry();
     if (!m_context.fullscreen) {
         m_panel->setFixedHeight(height());
         m_buttonHandler->updateScreenRegions(rect());
@@ -1422,6 +1386,11 @@ void CaptureWidget::initSelection()
 {
     // Be mindful of the order of statements, so that slots are called properly
     m_selection = new SelectionWidget(m_uiColor, this);
+    if (m_context.request.tasks() & CaptureRequest::EDIT_IMAGE) {
+        // The pinned image is the edit canvas; its bounds are fixed so the
+        // user cannot accidentally move or resize the capture area.
+        m_selection->setLocked(true);
+    }
     QRect initialSelection = m_context.request.initialSelection();
     connect(m_selection, &SelectionWidget::geometryChanged, this, [this]() {
         QRect constrainedToCaptureArea =
