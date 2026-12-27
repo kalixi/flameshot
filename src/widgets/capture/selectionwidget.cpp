@@ -390,8 +390,8 @@ void SelectionWidget::paintEvent(QPaintEvent*)
     if (!p.isActive()) {
         return;
     }
-    p.setPen(m_color);
-    p.drawRect(rect() + QMargins(0, 0, -1, -1));
+    p.setPen(QPen(m_color.lighter(150), 2));
+    p.drawRect(rect().adjusted(0, 0, -1, -1));
     p.setRenderHint(QPainter::Antialiasing);
     p.setBrush(m_color);
     for (auto rectangle : handlerAreas()) {

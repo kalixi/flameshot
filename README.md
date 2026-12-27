@@ -16,8 +16,9 @@ for simple, fast screenshots.
   (`Ctrl+Shift+X`) and **Capture and Pin** (`Ctrl+Shift+P`). Capture and Pin
   opens the selection overlay first and pins the selected area as soon as the
   selection is released. Hover a pinned image and click the pencil button to
-  edit it. On Linux Wayland, confirm the GNOME “Add Keyboard Shortcuts” dialog
-  on first run.
+  edit it. The pinned-image editor shows a compact toolbar below the image
+  (pen, arrow, rectangle, circle, undo, redo, cancel, accept). On Linux
+  Wayland, confirm the GNOME “Add Keyboard Shortcuts” dialog on first run.
 - The interface language follows the system locale. English, Simplified
   Chinese, and Traditional Chinese are bundled.
 - This lite build has no configuration window. Edit `woodyshot.ini` directly

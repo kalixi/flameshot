@@ -27,6 +27,7 @@
 #include <QWidget>
 
 class QLabel;
+class QHBoxLayout;
 class QPaintEvent;
 class QResizeEvent;
 class QMouseEvent;
@@ -132,6 +133,7 @@ private:
     void initSelection();
     void initShortcuts();
     void initButtons();
+    void updateEditToolbarGeometry();
     void initHelpMessage();
     void initQuitPrompt();
     void updateSizeIndicator();
@@ -205,6 +207,8 @@ private:
     ButtonHandler* m_buttonHandler;
     QPointer<QWidget> m_panelToggleButton;
     UtilityPanel* m_panel;
+    QWidget* m_editToolbar;
+    QHBoxLayout* m_editToolbarLayout;
     SidePanelWidget* m_sidePanel;
     ColorPicker* m_colorPicker;
     ConfigHandler m_config;

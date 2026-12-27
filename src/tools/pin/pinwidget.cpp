@@ -24,6 +24,7 @@
 
 namespace {
 constexpr int MARGIN = 7;
+constexpr int EDIT_BUTTON_HEIGHT = 32;
 constexpr int BLUR_RADIUS = 2 * MARGIN;
 constexpr qreal STEP = 0.03;
 constexpr qreal MIN_SIZE = 100.0;
@@ -51,7 +52,8 @@ PinWidget::PinWidget(const QPixmap& pixmap,
     m_hoverColor = conf.contrastUiColor();
     QString closePinnedCaptureShortcut =
       conf.shortcut("TYPE_CLOSE_ACTIVE_PIN_WINDOW");
-    m_layout->setContentsMargins(MARGIN, MARGIN, MARGIN, MARGIN);
+    m_layout->setContentsMargins(
+      MARGIN, MARGIN + EDIT_BUTTON_HEIGHT, MARGIN, MARGIN);
 
     m_shadowEffect->setColor(m_baseColor);
     m_shadowEffect->setBlurRadius(BLUR_RADIUS);
@@ -88,7 +90,10 @@ PinWidget::PinWidget(const QPixmap& pixmap,
 
     const int margin =
       static_cast<int>(static_cast<double>(MARGIN) * devicePixelRatio);
-    QRect adjusted_pos = geometry + QMargins(margin, margin, margin, margin);
+    const int topMargin = static_cast<int>(
+      static_cast<double>(MARGIN + EDIT_BUTTON_HEIGHT) * devicePixelRatio);
+    QRect adjusted_pos =
+      geometry + QMargins(margin, topMargin, margin, margin);
     setGeometry(adjusted_pos);
 
     if (currentScreen != nullptr) {
@@ -122,7 +127,7 @@ void PinWidget::updateEditButtonPosition()
     m_editButton->adjustSize();
     const QRect labelRect = m_label->geometry();
     m_editButton->move(labelRect.right() - m_editButton->width() - 4,
-                       labelRect.top() + 4);
+                       labelRect.top() - m_editButton->height() - 2);
     m_editButton->raise();
 }
 

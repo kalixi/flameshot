@@ -15,6 +15,7 @@
 #include "core/qguiappcurrentscreen.h"
 #include "tools/copy/copytool.h"
 #include "utils/abstractlogger.h"
+#include "utils/globalvalues.h"
 #include "utils/screengrabber.h"
 #include "utils/screenshotsaver.h"
 #include "widgets/capture/colorpicker.h"
@@ -31,6 +32,7 @@
 #include <QCheckBox>
 #include <QDateTime>
 #include <QFontMetrics>
+#include <QHBoxLayout>
 #include <QMessageBox>
 #include <QPaintEvent>
 #include <QPainter>
@@ -73,6 +75,8 @@ CaptureWidget::CaptureWidget(const CaptureRequest& req,
   , m_activeToolIsMoved(false)
   , m_toolWidget(nullptr)
   , m_panel(nullptr)
+  , m_editToolbar(nullptr)
+  , m_editToolbarLayout(nullptr)
   , m_sidePanel(nullptr)
   , m_colorPicker(nullptr)
   , m_selection(nullptr)
@@ -131,7 +135,11 @@ CaptureWidget::CaptureWidget(const CaptureRequest& req,
         setWindowFlags(Qt::WindowStaysOnTopHint | Qt::FramelessWindowHint |
                        Qt::Tool);
         move(target.topLeft());
-        resize(target.size());
+        const int editToolbarHeight =
+          (m_context.request.tasks() & CaptureRequest::EDIT_IMAGE)
+            ? GlobalValues::buttonBaseSize() + 16
+            : 0;
+        resize(target.width(), target.height() + editToolbarHeight);
         m_context.widgetOffset = mapToGlobal(QPoint(0, 0));
         m_context.request.setInitialSelection(
           QRect(QPoint(0, 0), image.size()));
@@ -242,6 +250,14 @@ CaptureWidget::CaptureWidget(const CaptureRequest& req,
         }
         m_buttonHandler->hide();
     }
+    if (m_context.request.tasks() & CaptureRequest::EDIT_IMAGE) {
+        if (m_panelToggleButton) {
+            m_panelToggleButton->hide();
+        }
+        if (m_panel) {
+            m_panel->hide();
+        }
+    }
 
     // TODO: Make it more clear why this has moved. In Qt6 some timing related
     // to constructors / connect signals has changed so if initPanel is called
@@ -294,7 +310,8 @@ CaptureWidget::CaptureWidget(const CaptureRequest& req,
       m_context.fullscreen && !areas.isEmpty() ? areas.first() : rect();
     OverlayMessage::init(this, overlayArea);
 
-    if (m_config.showHelp()) {
+    if (m_config.showHelp() &&
+        !(m_context.request.tasks() & CaptureRequest::EDIT_IMAGE)) {
         initHelpMessage();
         OverlayMessage::push(m_helpMessage);
     }
@@ -352,7 +369,23 @@ void CaptureWidget::initButtons()
 {
     auto allButtonTypes = CaptureToolButton::getIterableButtonTypes();
     auto visibleButtonTypes = m_config.buttons();
-    if ((m_context.request.tasks() == CaptureRequest::NO_TASK) ||
+    const bool editMode =
+      m_context.request.tasks() & CaptureRequest::EDIT_IMAGE;
+    if (editMode) {
+        allButtonTypes = {
+            CaptureTool::TYPE_PENCIL,    CaptureTool::TYPE_ARROW,
+            CaptureTool::TYPE_RECTANGLE, CaptureTool::TYPE_CIRCLE,
+            CaptureTool::TYPE_UNDO,      CaptureTool::TYPE_REDO,
+            CaptureTool::TYPE_EXIT,      CaptureTool::TYPE_ACCEPT,
+        };
+        visibleButtonTypes = allButtonTypes;
+        m_editToolbar = new QWidget(this);
+        m_editToolbar->setObjectName(QStringLiteral("editToolbar"));
+        m_editToolbarLayout = new QHBoxLayout(m_editToolbar);
+        m_editToolbarLayout->setContentsMargins(8, 4, 8, 4);
+        m_editToolbarLayout->setSpacing(4);
+        m_editToolbarLayout->addStretch();
+    } else if ((m_context.request.tasks() == CaptureRequest::NO_TASK) ||
         (m_context.request.tasks() == CaptureRequest::PRINT_GEOMETRY)) {
         allButtonTypes.removeOne(CaptureTool::TYPE_ACCEPT);
         visibleButtonTypes.removeOne(CaptureTool::TYPE_ACCEPT);
@@ -421,10 +454,32 @@ void CaptureWidget::initButtons()
                         &CaptureWidget::handleButtonRightClick);
             }
 
-            vectorButtons << b;
+            if (editMode) {
+                m_editToolbarLayout->addWidget(b);
+                b->show();
+            } else {
+                vectorButtons << b;
+            }
         }
     }
-    m_buttonHandler->setButtons(vectorButtons);
+    if (editMode) {
+        m_editToolbarLayout->addStretch();
+        m_editToolbar->show();
+        m_buttonHandler->setButtons({});
+        updateEditToolbarGeometry();
+    } else {
+        m_buttonHandler->setButtons(vectorButtons);
+    }
+}
+
+void CaptureWidget::updateEditToolbarGeometry()
+{
+    if (!m_editToolbar) {
+        return;
+    }
+    const int toolbarHeight = GlobalValues::buttonBaseSize() + 16;
+    m_editToolbar->setGeometry(
+      0, height() - toolbarHeight, width(), toolbarHeight);
 }
 
 void CaptureWidget::handleButtonRightClick(CaptureToolButton* b)
@@ -1201,6 +1256,7 @@ void CaptureWidget::resizeEvent(QResizeEvent* e)
 {
     QWidget::resizeEvent(e);
     m_context.widgetOffset = mapToGlobal(QPoint(0, 0));
+    updateEditToolbarGeometry();
     if (!m_context.fullscreen) {
         m_panel->setFixedHeight(height());
         m_buttonHandler->updateScreenRegions(rect());
